@@ -33,21 +33,21 @@ header{background:var(--band);color:#fff;padding:clamp(24px,5vw,44px) 0 0;positi
 [hidden]{display:none!important}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 header .wrap{position:relative;z-index:1}
-.id{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.id{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;width:100%}
 .lc{background:#f4eede;border-radius:14px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .logo{display:block;width:clamp(180px,30vw,280px);height:auto}
-.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:20px}
+.hd{display:flex;flex-direction:column;gap:16px;align-items:center;padding-bottom:20px}
 header small{font-size:14px;opacity:.85;font-weight:500}
 header h1{font-size:clamp(36px,7vw,54px);margin-top:4px}
 #sem{margin:8px 0 0;opacity:.9}
 #przypis{margin:6px 0 0;font-size:14px;opacity:.8}
-.hb{display:flex;flex-wrap:wrap;gap:10px}
+.hb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .hb a,.hb button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;text-decoration:none;background:#fff;color:var(--b);border:0}
 .hb button{background:rgba(255,255,255,.14);color:#fff}
 #status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;background:rgba(255,255,255,.12);padding:5px 12px;border-radius:99px}
 #status::before{content:"";width:8px;height:8px;border-radius:50%;background:#f0c24a}
 #status[data-ok="1"]::before{background:#7be3a4}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
 nav a{flex:none;color:#fff;opacity:.8;text-decoration:none;font-weight:600;font-size:15px;padding:12px 14px;border-radius:10px 10px 0 0}
 nav a[aria-current]{opacity:1;background:var(--bg);color:var(--ink)}
 </style>
@@ -64,7 +64,6 @@ nav a[aria-current]{opacity:1;background:var(--bg);color:var(--ink)}
       </div>
     </div>
     <div class="hb">
-      <a id="folder" href="#" target="_blank" rel="noopener" hidden>Wszystkie przedmioty – folder</a>
       <button id="look">Wygląd</button>
       <button id="cfg" hidden>Ustawienia</button>
       <button id="out" hidden>Wyloguj</button>
@@ -179,6 +178,7 @@ details.ps summary{cursor:pointer;font-weight:600;color:var(--mute);padding:8px 
 #login{position:fixed;inset:0;z-index:40;background:var(--band);display:none;align-items:center;justify-content:center;padding:20px}
 #login.on{display:flex}
 #lf{background:var(--bg);color:var(--ink);border-radius:18px;padding:28px;width:min(420px,100%);display:grid;gap:12px;justify-items:start}
+#lf .lc{justify-self:center}
 #lf h2{font-size:30px}
 #lf p{margin:0;color:var(--mute)}
 #lf input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
@@ -213,7 +213,7 @@ const S={
   egz:{t:'Egzaminy i zaliczenia',add:'Dodaj pozycję',f:[['przedmiot','Przedmiot','subj',1],['rodzaj','Rodzaj','sel:E – egzamin|Z – zaliczenie|ZO – zaliczenie na ocenę'],['godz','Godziny (np. W 30 albo Ćw 15)','text'],['data','Data (jeśli znana)','date'],['opis','Forma i uwagi (np. ustny, sala 5, godz. 9.00)','text'],['linki','Linki','links']]},
   linki:{t:'Przydatne linki',add:'Dodaj link',f:[['nazwa','Nazwa','text',1],['linki','Link','links',1]]}
 };
-const TABS=[['skrot','Strona główna'],['kalendarium','Kalendarium','kal'],['przedmioty','Przedmioty'],['materialy','Ostatnio przesłane','nowe'],['prace','Prace semestralne','prace'],['egzaminy','Egzaminy','egz'],['linki','Linki','linki']];
+const TABS=[['skrot','Strona główna'],['kalendarium','Kalendarium','kal'],['przedmioty','Przedmioty'],['materialy','Ostatnio przesłane','nowe'],['prace','Prace semestralne','prace'],['egzaminy','EGZAMINY','egz'],['linki','Linki','linki']];
 let sb=null,pass='',role=null,ver='',items=[],cfg={},loaded=false,form=null,lastDel=null,tt=null,arm=false,exArm=false;
 const st=$('#status'),ov=$('#ov'),fm=$('#fm');
 
@@ -260,7 +260,6 @@ function renderNav(){const c=cur(),cc=c.startsWith('p-')?'przedmioty':c;$('#nav'
 
 function renderHead(){
   $('#nazwa').textContent=cfg.nazwa||'Rocznik';$('#sem').textContent=cfg.semestr||'';$('#przypis').textContent=cfg.przypis||'';
-  const f=$('#folder');if(/^https:\/\//.test(cfg.folder||'')){f.href=cfg.folder;f.hidden=false}else f.hidden=true;
   document.title='BilAppka – '+(cfg.nazwa||'rocznik');
   $('#subj').innerHTML=[...new Set([...subjects().filter(x=>x!=='INNE'),...items.map(i=>i.przedmiot).filter(Boolean).sort(cmp)])].map(s=>`<option value="${esc(s)}">`).join('');
   $('#ex').hidden=!items.some(i=>i.przyklad);
