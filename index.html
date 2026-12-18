@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skrót IV rok</title>
-<meta name="claude:search" content="Wspólna tablica rocznika studentów: nowe materiały z linkami do plików na Google Drive, kalendarium terminów, prace semestralne, egzaminy i zaliczenia oraz przydatne linki. Wejście na hasło rocznika; edytorzy z osobnym hasłem dodają i poprawiają wpisy, a zmiany widzą wszyscy. Nagłówek z logo rocznika, zakładki i listy wpisów; każdy może wybrać kolor motywu, tryb jasny lub ciemny albo motyw pór roku z animacją liści, śniegu, płatków lub słońca. Przypomina stronę starosty roku lub tablicę ogłoszeń grupy.">
+<title>BilAppka</title>
+<meta name="claude:search" content="BilAppka – wspólna tablica rocznika studentów: nowe materiały z linkami do plików na Google Drive, kalendarium terminów, prace semestralne, egzaminy i zaliczenia oraz przydatne linki. Wejście na hasło rocznika; edytorzy z osobnym hasłem dodają i poprawiają wpisy, a zmiany widzą wszyscy. Nagłówek z logo rocznika, zakładki i listy wpisów; każdy może wybrać kolor motywu, tryb jasny lub ciemny albo motyw pór roku z animacją liści, śniegu, płatków lub słońca. Przypomina stronę starosty roku lub tablicę ogłoszeń grupy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ nav a[aria-current]{opacity:1;background:var(--bg);color:var(--ink)}
     <div class="id">
       <div class="lc"><div class="logo" role="img" aria-label="Rocznik św. Józefa Bilczewskiego"></div></div>
       <div>
-        <small>Skrót rocznika</small>
+        <small>BilAppka</small>
         <h1 id="nazwa">Rocznik</h1>
         <p id="sem"></p>
         <p id="przypis"></p>
@@ -170,7 +170,7 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 <div id="login" class="on">
   <form id="lf">
     <div class="lc"><div class="logo" role="img" aria-label="Rocznik św. Józefa Bilczewskiego"></div></div>
-    <h2>Skrót IV rok</h2>
+    <h2>BilAppka</h2>
     <p>Wpisz hasło rocznika. Osoby, które dodają wpisy, wpisują hasło edytorów.</p>
     <input id="lp" type="password" autocomplete="current-password" aria-label="Hasło">
     <p id="lerr"></p>
@@ -233,7 +233,7 @@ function renderNav(){const c=cur();$('#nav').innerHTML=TABS.map(([h,n])=>`<a hre
 function renderHead(){
   $('#nazwa').textContent=cfg.nazwa||'Rocznik';$('#sem').textContent=cfg.semestr||'';$('#przypis').textContent=cfg.przypis||'';
   const f=$('#folder');if(/^https:\/\//.test(cfg.folder||'')){f.href=cfg.folder;f.hidden=false}else f.hidden=true;
-  document.title='Skrót – '+(cfg.nazwa||'rocznik');
+  document.title='BilAppka – '+(cfg.nazwa||'rocznik');
   $('#subj').innerHTML=[...new Set(items.map(i=>i.przedmiot).filter(Boolean))].sort(cmp).map(s=>`<option value="${esc(s)}">`).join('');
   $('#ex').hidden=!items.some(i=>i.przyklad);
 }
