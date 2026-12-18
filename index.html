@@ -99,8 +99,12 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ed{min-height:36px;font-size:13px;padding:0 10px;color:var(--mute);font-weight:500}
 .empty{color:var(--mute);padding:28px 0;text-align:center}
 .subjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
-.subj{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-left:5px solid var(--band);min-height:96px}
+.subj{display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--band);overflow:hidden}
+.subj .sl{display:flex;flex-direction:column;gap:4px;padding:16px 18px 12px;color:var(--ink);text-decoration:none;flex:1;min-height:84px}
+.subj .sf{display:flex;align-items:center;min-height:42px;padding:0 18px;border-top:1px solid var(--line);color:var(--tint);font-weight:600;font-size:14px;text-decoration:none}
+.subj .sf:hover{background:var(--soft)}
 .subj:hover{border-color:var(--tint)}
+.subj .sl:hover b{text-decoration:underline}
 .subj b{font-family:Literata,Georgia,serif;font-size:19px;line-height:1.2}
 .subj span{font-size:14px;color:var(--mute)}
 .subj .nx{color:var(--tint);font-weight:600}
@@ -203,13 +207,13 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],WD=['nd','pon','wt','śr','czw','pt','sob'];
 const S={
-  nowe:{t:'Nowe materiały',add:'Dodaj materiał',f:[['data','Data','date',1],['przedmiot','Przedmiot','subj',1],['opis','Co to jest (np. tezy egzaminacyjne, skrypt)','text',1],['linki','Linki do plików','links']]},
+  nowe:{t:'Ostatnio przesłane',add:'Dodaj materiał',f:[['data','Data','date',1],['przedmiot','Przedmiot','subj',1],['opis','Co to jest (np. tezy egzaminacyjne, skrypt)','text',1],['linki','Linki do plików','links']]},
   kal:{t:'Kalendarium',add:'Dodaj termin',f:[['data','Data','date',1],['do','Do dnia (jeśli to okres, np. sesja)','date'],['przedmiot','Zajęcia lub wydarzenie','subj',1],['opis','Szczegóły (sala, godzina, co przygotować)','area'],['linki','Linki','links']]},
   prace:{t:'Prace semestralne',add:'Dodaj pracę',f:[['przedmiot','Przedmiot','subj',1],['dzien','Dzień zajęć','sel:|pon|wt|śr|czw|pt'],['opis','Na czym polega','area',1],['linki','Linki','links']]},
   egz:{t:'Egzaminy i zaliczenia',add:'Dodaj pozycję',f:[['przedmiot','Przedmiot','subj',1],['rodzaj','Rodzaj','sel:E – egzamin|Z – zaliczenie|ZO – zaliczenie na ocenę'],['godz','Godziny (np. W 30 albo Ćw 15)','text'],['data','Data (jeśli znana)','date'],['opis','Forma i uwagi (np. ustny, sala 5, godz. 9.00)','text'],['linki','Linki','links']]},
   linki:{t:'Przydatne linki',add:'Dodaj link',f:[['nazwa','Nazwa','text',1],['linki','Link','links',1]]}
 };
-const TABS=[['skrot','Skrót'],['przedmioty','Przedmioty'],['materialy','Materiały','nowe'],['kalendarium','Kalendarium','kal'],['prace','Prace','prace'],['egzaminy','Egzaminy','egz'],['linki','Linki','linki']];
+const TABS=[['skrot','Strona główna'],['kalendarium','Kalendarium','kal'],['przedmioty','Przedmioty'],['materialy','Ostatnio przesłane','nowe'],['prace','Prace semestralne','prace'],['egzaminy','Egzaminy','egz'],['linki','Linki','linki']];
 let sb=null,pass='',role=null,ver='',items=[],cfg={},loaded=false,form=null,lastDel=null,tt=null,arm=false,exArm=false;
 const st=$('#status'),ov=$('#ov'),fm=$('#fm');
 
@@ -226,19 +230,20 @@ function lks(a){const h=(a||[]).filter(l=>/^https:\/\//.test(l.u||'')).map(l=>`<
 const ed=it=>role==='editor'?`<button class="ed" data-id="${esc(it.id)}">Edytuj</button>`:'';
 const of=t=>items.filter(i=>i.typ===t);
 
+const RODZ={E:'EGZAMIN',Z:'ZALICZENIE',ZO:'ZALICZENIE NA OCENĘ'};
 const ROW={
   nowe:it=>`<li class="row"><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
   kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=e!==null&&e<0,now=n!==null&&n<=0&&e>=0;
     return `<li class="row${past?' past':''}"><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small></span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
   prace:it=>`<li class="row"><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  egz:it=>`<li class="row"><span class="dt">${esc((it.rodzaj||'').split(' ')[0])}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
+  egz:it=>`<li class="row"><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));return `<div class="tile">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(it.nazwa)}</a>`:`<span style="flex:1;padding:8px 0">${esc(it.nazwa)}</span>`}${ed(it)}</div>`}
 };
 const SORT={
   nowe:(a,b)=>cmp(b.data,a.data)||(b.zmieniono||0)-(a.zmieniono||0),
   kal:(a,b)=>cmp(a.data,b.data),
   prace:(a,b)=>['pon','wt','śr','czw','pt',''].indexOf(a.dzien||'')-['pon','wt','śr','czw','pt',''].indexOf(b.dzien||'')||cmp(a.przedmiot,b.przedmiot),
-  egz:(a,b)=>(a.kol??999)-(b.kol??999)||cmp(a.przedmiot,b.przedmiot)||cmp(a.rodzaj,b.rodzaj),
+  egz:(a,b)=>(a.data?0:1)-(b.data?0:1)||cmp(a.data,b.data)||(a.kol??999)-(b.kol??999)||cmp(a.przedmiot,b.przedmiot),
   linki:(a,b)=>(a.kol||0)-(b.kol||0)||cmp(a.nazwa,b.nazwa)
 };
 const list=(t,arr,empty)=>arr.length?(t==='linki'?`<div class="tiles">${arr.map(ROW.linki).join('')}</div>`:`<ul class="list">${arr.map(ROW[t]).join('')}</ul>`):`<p class="empty">${empty||'Jeszcze nic tu nie ma.'}</p>`;
@@ -274,7 +279,7 @@ function render(){
   if(c==='przedmioty'){
     v.innerHTML=`<div class="sh"><h2>Przedmioty</h2></div><div class="subjs">${subjects().map(n=>{
       const m=bySubj(n,'nowe').length,nx=bySubj(n,'kal').filter(i=>(dd(i.do||i.data)??-1)>=0).sort(SORT.kal)[0];
-      return `<a class="subj${n==='INNE'?' inne':''}" href="#${slug(n)}"><b>${esc(n)}</b><span>${m} ${m===1?'materiał':(m%10>=2&&m%10<=4&&(m%100<10||m%100>=20))?'materiały':'materiałów'}</span>${nx?`<span class="nx">${fmt(nx.data)} · ${esc(n==='INNE'?nx.przedmiot:(nx.opis||'termin'))}</span>`:''}</a>`}).join('')}</div>`;
+      return `<div class="subj${n==='INNE'?' inne':''}"><a class="sl" href="#${slug(n)}"><b>${esc(n)}</b><span>${m} ${m===1?'materiał':(m%10>=2&&m%10<=4&&(m%100<10||m%100>=20))?'materiały':'materiałów'}</span>${nx?`<span class="nx">${fmt(nx.data)} · ${esc(n==='INNE'?nx.przedmiot:(nx.opis||'termin'))}</span>`:''}</a>${folderOf(n)?`<a class="sf" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder na Dysku ↗</a>`:''}</div>`}).join('')}</div>`;
     return;
   }
   if(c.startsWith('p-')){
@@ -284,7 +289,7 @@ function render(){
     v.innerHTML=`<a class="back" href="#przedmioty">← Wszystkie przedmioty</a><div class="sh"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder przedmiotu na Dysku</a>`:''}</div>`+
       (n==='INNE'?'<p class="note" style="margin:-6px 0 14px">Wpisy, które nie należą do żadnego przedmiotu z listy: praktyki, admissio, wydarzenia rocznika itp.</p>':'')+
       sec('kal','Najbliższe terminy',up,'Brak nadchodzących terminów.')+
-      sec('nowe','Materiały',bySubj(n,'nowe').sort(SORT.nowe),'Brak materiałów.')+
+      sec('nowe','Ostatnio przesłane',bySubj(n,'nowe').sort(SORT.nowe),'Brak materiałów.')+
       sec('prace','Prace semestralne',bySubj(n,'prace').sort(SORT.prace),'Brak prac semestralnych.')+
       sec('egz','Egzaminy i zaliczenia',bySubj(n,'egz').sort(SORT.egz),'Brak wpisów.')+
       (past.length?`<details class="ps"><summary>Minione terminy (${past.length})</summary>${list('kal',past.reverse())}</details>`:'');
