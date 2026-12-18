@@ -86,6 +86,11 @@ main{padding:20px 0 80px}
 ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:76px 1fr auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
 .row.past{opacity:.5}
+.row.ek{grid-template-columns:104px 1fr auto}
+.row.ek .dt{font-size:13px;overflow-wrap:anywhere}
+.row[style]{position:relative;padding-left:14px}
+.row[style]::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:3px;background:var(--c)}
+.row[style] b{color:light-dark(color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 45%,#fff))}
 .dt{font-weight:700;font-size:15px;line-height:1.25}
 .dt small{display:block;font-weight:500;color:var(--mute);font-size:13px}
 .row b{font-weight:600}
@@ -120,7 +125,7 @@ details.ps summary{cursor:pointer;font-weight:600;color:var(--mute);padding:8px 
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
 .tile{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px}
 .tile a{flex:1;color:var(--ink);font-weight:600;text-decoration:none;padding:8px 0}
-@media(max-width:560px){.row{grid-template-columns:64px 1fr}.row .ed{grid-column:2;justify-self:start}}
+@media(max-width:560px){.row{grid-template-columns:64px 1fr}.row.ek{grid-template-columns:92px 1fr}.row .ed{grid-column:2;justify-self:start}}
 </style>
 <main>
   <div class="wrap">
@@ -233,12 +238,13 @@ const ed=it=>role==='editor'?`<button class="ed" data-id="${esc(it.id)}">Edytuj<
 const of=t=>items.filter(i=>i.typ===t);
 
 const RODZ={E:'EGZAMIN',Z:'ZALICZENIE',ZO:'ZALICZENIE NA OCENĘ'};
+const rc=it=>` style="--c:${colorOf(subjOf(it))}"`;
 const ROW={
-  nowe:it=>`<li class="row"><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
+  nowe:it=>`<li class="row"${rc(it)}><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
   kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=e!==null&&e<0,now=n!==null&&n<=0&&e>=0;
-    return `<li class="row${past?' past':''}"><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small></span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
-  prace:it=>`<li class="row"><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  egz:it=>`<li class="row"><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
+    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small></span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
+  prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
+  egz:it=>`<li class="row ek"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));return `<div class="tile">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(it.nazwa)}</a>`:`<span style="flex:1;padding:8px 0">${esc(it.nazwa)}</span>`}${ed(it)}</div>`}
 };
 const SORT={
