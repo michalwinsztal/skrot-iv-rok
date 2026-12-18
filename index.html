@@ -98,17 +98,19 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ed{min-height:36px;font-size:13px;padding:0 10px;color:var(--mute);font-weight:500}
 .empty{color:var(--mute);padding:28px 0;text-align:center}
 .subjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
-.subj{display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--band);overflow:hidden}
+.subj{display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--band));overflow:hidden}
 .subj .sl{display:flex;flex-direction:column;gap:4px;padding:16px 18px 12px;color:var(--ink);text-decoration:none;flex:1;min-height:84px}
-.subj .sf{display:flex;align-items:center;min-height:42px;padding:0 18px;border-top:1px solid var(--line);color:var(--tint);font-weight:600;font-size:14px;text-decoration:none}
-.subj .sf:hover{background:var(--soft)}
+.subj .sf{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:var(--c);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.subj .sf::before{content:'';width:18px;height:14px;border-radius:2px 4px 3px 3px;background:rgba(255,255,255,.9);clip-path:polygon(0 0,42% 0,52% 18%,100% 18%,100% 100%,0 100%)}
+.subj .sf:hover{filter:brightness(1.1)}
 .subj:hover{border-color:var(--tint)}
 .subj .sl:hover b{text-decoration:underline}
 .subj b{font-family:Literata,Georgia,serif;font-size:19px;line-height:1.2}
 .subj span{font-size:14px;color:var(--mute)}
-.subj .nx{color:var(--tint);font-weight:600}
+.subj .nx{color:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,#fff));font-weight:600}
 .subj.inne{border-left-color:var(--gold)}
-.lk.fold{min-height:42px;background:var(--band);color:#fff;border-color:var(--band)}
+.lk.fold{min-height:42px;background:var(--c,var(--band));color:#fff;border-color:var(--c,var(--band))}
+.ph{border-left:6px solid var(--c);padding-left:14px}
 .back{display:inline-block;margin-bottom:10px;color:var(--tint);font-weight:600;text-decoration:none}
 .ps{margin-top:26px}.ps h3{font-size:21px}.ps .sh button{min-height:38px;font-size:14px}
 details.ps summary{cursor:pointer;font-weight:600;color:var(--mute);padding:8px 0}
@@ -252,6 +254,8 @@ const head=t=>`<div class="sh"><h2>${S[t].t}</h2>${role==='editor'?`<button clas
 const PRZ0=['Aretologia teologiczno-moralna','Corpus Paulinum i pozostałe listy NT','Dydaktyka i metodyka katechetyczna','Katechetyka materialna','Katolicka nauka społeczna','Księgi prorockie ST','Misjologia','Obrzędy pogrzebu i dobór pieśni','Prawo kanoniczne o ustroju Kościoła','Sakramentologia','Teologia sakramentu święceń','INNE'];
 function subjects(){const a=Array.isArray(cfg.przedmioty)&&cfg.przedmioty.length?cfg.przedmioty.slice():PRZ0.slice();if(!a.includes('INNE'))a.push('INNE');return a}
 function slug(x){return 'p-'+String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const PAL=['#2e5e8c','#8c2e3a','#2f7a55','#7a4fa0','#b0661f','#1f7a80','#a0447a','#5c6b2e','#3d4a9c','#9c3d2e','#4f6f7a','#6b5a2e'];
+function colorOf(n){const c=(cfg.kolory||{})[n];if(/^#[0-9a-f]{6}$/i.test(c||''))return c;if(n==='INNE')return '#a07a2a';const i=subjects().indexOf(n);return PAL[(i<0?0:i)%PAL.length]}
 function folderOf(n){const u=(cfg.foldery||{})[n];return /^https:\/\//.test(u||'')?u:''}
 function subjOf(i){const n=subjects();return n.includes(i.przedmiot)&&i.przedmiot!=='INNE'?i.przedmiot:'INNE'}
 const bySubj=(name,t)=>of(t).filter(i=>subjOf(i)===name);
@@ -278,14 +282,14 @@ function render(){
   if(c==='przedmioty'){
     v.innerHTML=`<div class="sh"><h2>Przedmioty</h2></div><div class="subjs">${subjects().map(n=>{
       const m=bySubj(n,'nowe').length,nx=bySubj(n,'kal').filter(i=>(dd(i.do||i.data)??-1)>=0).sort(SORT.kal)[0];
-      return `<div class="subj${n==='INNE'?' inne':''}"><a class="sl" href="#${slug(n)}"><b>${esc(n)}</b><span>${m} ${m===1?'materiał':(m%10>=2&&m%10<=4&&(m%100<10||m%100>=20))?'materiały':'materiałów'}</span>${nx?`<span class="nx">${fmt(nx.data)} · ${esc(n==='INNE'?nx.przedmiot:(nx.opis||'termin'))}</span>`:''}</a>${folderOf(n)?`<a class="sf" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder na Dysku ↗</a>`:''}</div>`}).join('')}</div>`;
+      return `<div class="subj${n==='INNE'?' inne':''}" style="--c:${colorOf(n)}"><a class="sl" href="#${slug(n)}"><b>${esc(n)}</b><span>${m} ${m===1?'materiał':(m%10>=2&&m%10<=4&&(m%100<10||m%100>=20))?'materiały':'materiałów'}</span>${nx?`<span class="nx">${fmt(nx.data)} · ${esc(n==='INNE'?nx.przedmiot:(nx.opis||'termin'))}</span>`:''}</a>${folderOf(n)?`<a class="sf" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder na Dysku ↗</a>`:''}</div>`}).join('')}</div>`;
     return;
   }
   if(c.startsWith('p-')){
     const n=subjects().find(x=>slug(x)===c),ed=role==='editor';
     const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>(dd(i.do||i.data)??-1)>=0),past=kal.filter(i=>(dd(i.do||i.data)??-1)<0);
     const sec=(t,title,arr,empty)=>`<section class="ps"><div class="sh"><h3>${title}</h3>${ed?`<button data-add="${t}" data-subj="${esc(n)}">+ Dodaj</button>`:''}</div>${list(t,arr,empty)}</section>`;
-    v.innerHTML=`<a class="back" href="#przedmioty">← Wszystkie przedmioty</a><div class="sh"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder przedmiotu na Dysku</a>`:''}</div>`+
+    v.style.setProperty('--c',colorOf(n));v.innerHTML=`<a class="back" href="#przedmioty">← Wszystkie przedmioty</a><div class="sh ph"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder przedmiotu na Dysku</a>`:''}</div>`+
       (n==='INNE'?'<p class="note" style="margin:-6px 0 14px">Wpisy, które nie należą do żadnego przedmiotu z listy: praktyki, admissio, wydarzenia rocznika itp.</p>':'')+
       sec('kal','Najbliższe terminy',up,'Brak nadchodzących terminów.')+
       sec('nowe','Ostatnio przesłane',bySubj(n,'nowe').sort(SORT.nowe),'Brak materiałów.')+
@@ -313,8 +317,8 @@ const state={q:'',s:'',p:false};
 /* formularz */
 function open(t,it,subj){
   form={t,id:it?it.id:null};arm=false;
-  const ff=t==='cfg'?[['nazwa','Nazwa rocznika (np. Rok III)','text',1],['semestr','Semestr (np. Semestr V)','text'],['folder','Link do folderu ze wszystkimi przedmiotami','text'],['przypis','Przypis pod nagłówkiem (opcjonalnie)','text'],['przedmioty','Przedmioty – każdy w nowej linii, po kresce link do folderu: Nazwa | https://drive…','area'],['haslo_r','Nowe hasło rocznika (zostaw puste, żeby nie zmieniać)','pass'],['haslo_e','Nowe hasło edytorów (zostaw puste, żeby nie zmieniać)','pass']]:S[t].f;
-  const src=t==='cfg'?Object.assign({},cfg,{przedmioty:subjects().map(n=>folderOf(n)?n+' | '+folderOf(n):n).join('\n')}):(it||(subj&&subj!=='INNE'?{przedmiot:subj}:{}));
+  const ff=t==='cfg'?[['nazwa','Nazwa rocznika (np. Rok III)','text',1],['semestr','Semestr (np. Semestr V)','text'],['folder','Link do folderu ze wszystkimi przedmiotami','text'],['przypis','Przypis pod nagłówkiem (opcjonalnie)','text'],['przedmioty','Przedmioty – każdy w nowej linii: Nazwa | link do folderu | #kolor (link i kolor opcjonalne)','area'],['haslo_r','Nowe hasło rocznika (zostaw puste, żeby nie zmieniać)','pass'],['haslo_e','Nowe hasło edytorów (zostaw puste, żeby nie zmieniać)','pass']]:S[t].f;
+  const src=t==='cfg'?Object.assign({},cfg,{przedmioty:subjects().map(n=>[n,folderOf(n),(cfg.kolory||{})[n]||''].filter(Boolean).join(' | ')).join('\n')}):(it||(subj&&subj!=='INNE'?{przedmiot:subj}:{}));
   fm.innerHTML=`<h2>${t==='cfg'?'Ustawienia rocznika':(it?'Edytuj':S[t].add)}</h2>`+ff.map(([k,l,ty,req])=>{
     const v=k==='linki'?(src.linki||[]).map(x=>x.n?x.n+' | '+x.u:x.u).join('\n'):(src[k]||(ty==='date'&&k==='data'&&!it&&t!=='egz'?iso(today()):''));
     const lab=esc(l)+(req?' *':'');
@@ -336,7 +340,7 @@ fm.addEventListener('submit',async e=>{
   const t=form.t,ff=t==='cfg'?[['nazwa',0,0,1],['semestr'],['folder'],['przypis'],['przedmioty']]:S[t].f,data={};
   for(const [k,,,req] of ff){const el=fm.elements[k];const raw=el.value.trim();data[k]=k==='linki'?parseLinks(raw):k==='przedmioty'?raw:raw;
     if(req&&(k==='linki'?!data[k].length:!raw)){$('#ferr').textContent='Uzupełnij pola oznaczone gwiazdką.';el.focus();return}}
-  if(t==='cfg'){const names=[],fol={};for(const l of String(data.przedmioty||'').split('\n')){const x=l.trim();if(!x)continue;const i=x.lastIndexOf('|');const n=(i>0?x.slice(0,i):x).trim(),u=i>0?x.slice(i+1).trim():'';if(!n)continue;if(n!=='INNE'&&!names.includes(n))names.push(n);if(/^https:\/\//.test(u))fol[n]=u}data.przedmioty=names;data.foldery=fol}
+  if(t==='cfg'){const names=[],fol={},kol={};for(const l of String(data.przedmioty||'').split('\n')){const ps=l.split('|').map(x=>x.trim());const n=ps[0];if(!n)continue;const u=ps.find(x=>/^https:\/\//.test(x)),c=ps.find(x=>/^#[0-9a-f]{6}$/i.test(x));if(n!=='INNE'&&!names.includes(n))names.push(n);if(u)fol[n]=u;if(c)kol[n]=c.toLowerCase()}data.przedmioty=names;data.foldery=fol;data.kolory=kol}
   const bad=(data.linki||[]).find(l=>!/^https:\/\//.test(l.u));if(bad){$('#ferr').textContent='Link musi zaczynać się od https:// — sprawdź: '+bad.u;return}
   if(t==='cfg'&&data.folder&&!/^https:\/\//.test(data.folder)){$('#ferr').textContent='Link do folderu musi zaczynać się od https://';return}
   $('#save').disabled=true;
