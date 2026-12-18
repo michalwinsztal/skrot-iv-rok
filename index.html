@@ -166,13 +166,17 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 #lf p{margin:0;color:var(--mute)}
 #lf input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
 #lerr{color:var(--red)!important;font-size:14px;min-height:1em}
+.rem{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.rem input{width:20px!important;min-height:0!important;height:20px}
 </style>
 <div id="login" class="on">
-  <form id="lf">
+  <form id="lf" method="post" action="#">
     <div class="lc"><div class="logo" role="img" aria-label="Rocznik św. Józefa Bilczewskiego"></div></div>
     <h2>BilAppka</h2>
     <p>Wpisz hasło rocznika. Osoby, które dodają wpisy, wpisują hasło edytorów.</p>
-    <input id="lp" type="password" autocomplete="current-password" aria-label="Hasło">
+    <input type="text" name="username" value="BilAppka" autocomplete="username" readonly hidden>
+    <input id="lp" name="password" type="password" autocomplete="current-password" aria-label="Hasło">
+    <label class="rem"><input type="checkbox" id="lrem" checked> Zapamiętaj mnie na tym urządzeniu</label>
     <p id="lerr"></p>
     <button class="pri" id="lb">Wejdź</button>
   </form>
@@ -299,7 +303,7 @@ fm.addEventListener('submit',async e=>{
       const hr=fm.elements.haslo_r.value.trim(),he=fm.elements.haslo_e.value.trim();
       if((hr&&hr.length<6)||(he&&he.length<6))throw new Error('short');
       if(hr)await rpc('set_password',{which:'viewer',newp:hr});
-      if(he){await rpc('set_password',{which:'editor',newp:he});pass=he;try{localStorage.setItem('skrot-haslo',pass)}catch(e){}}
+      if(he){await rpc('set_password',{which:'editor',newp:he});pass=he;savePass(pass,remember);}
     }
     else{const id=form.id||('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));const old=items.find(i=>i.id===id);
       const doc=Object.assign({},data,{typ:t,zmieniono:Date.now()});if(old&&old.kol!=null)doc.kol=old.kol;
@@ -327,7 +331,7 @@ $('#exdel').addEventListener('click',async e=>{
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 $('#cfg').addEventListener('click',()=>{if(role==='editor')open('cfg')});
-$('#out').addEventListener('click',()=>{try{localStorage.removeItem('skrot-haslo')}catch(e){}location.reload()});
+$('#out').addEventListener('click',()=>{try{localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo')}catch(e){}location.reload()});
 $('#view').addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');if(a){open(a.dataset.add);return}
   const b=e.target.closest('button[data-id]');if(b){const it=items.find(i=>i.id===b.dataset.id);if(it)open(it.typ,it)}
@@ -416,12 +420,15 @@ async function poll(){
   try{const v=await rpc('get_version');if(v!==ver)await load();setStatus(role==='editor'?'Edytor · zmiany widzą wszyscy':'Odświeża się samo',1)}
   catch(e){setStatus('Brak połączenia — spróbuję ponownie',0)}
 }
+function getSaved(){try{return localStorage.getItem('skrot-haslo')||sessionStorage.getItem('skrot-haslo')||''}catch(e){return ''}}
+function savePass(p,rem){try{if(rem){localStorage.setItem('skrot-haslo',p);sessionStorage.removeItem('skrot-haslo')}else{sessionStorage.setItem('skrot-haslo',p);localStorage.removeItem('skrot-haslo')}}catch(e){}}
+let remember=true;
 async function login(p){
   const r=await sb.rpc('check_pass',{p});
   if(r.error)throw r.error;
   if(!r.data)return false;
   pass=p;role=r.data;
-  try{localStorage.setItem('skrot-haslo',p)}catch(e){}
+  savePass(p,remember);
   $('#cfg').hidden=role!=='editor';$('#out').hidden=false;
   $('#login').classList.remove('on');
   await load();
@@ -431,7 +438,7 @@ async function login(p){
   return true;
 }
 $('#lf').addEventListener('submit',async e=>{
-  e.preventDefault();const p=$('#lp').value.trim();if(!p)return;
+  e.preventDefault();const p=$('#lp').value.trim();if(!p)return;remember=$('#lrem').checked;
   $('#lerr').textContent='';$('#lb').disabled=true;
   try{if(!await login(p))$('#lerr').textContent='Nieprawidłowe hasło.'}
   catch(err){$('#lerr').textContent='Nie udało się połączyć z bazą. Spróbuj za chwilę.'}
@@ -443,8 +450,8 @@ $('#lf').addEventListener('submit',async e=>{
     if(!window.supabase||!c.url||!c.key||c.url.includes('WKLEJ'))throw new Error('cfg');
     sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:false}});
   }catch(e){$('#lerr').textContent='Aplikacja nie jest jeszcze połączona z bazą (plik supabase-config.json).';setStatus('Brak konfiguracji bazy',0);return}
-  let saved='';try{saved=localStorage.getItem('skrot-haslo')||''}catch(e){}
-  if(saved){try{if(await login(saved))return}catch(e){}try{localStorage.removeItem('skrot-haslo')}catch(e){}}
+  let saved=getSaved();try{remember=!!localStorage.getItem('skrot-haslo')}catch(e){}
+  if(saved){try{if(await login(saved))return}catch(e){}try{localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo')}catch(e){}}
   setTimeout(()=>$('#lp').focus(),50);
 })();
 }
