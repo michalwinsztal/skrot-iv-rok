@@ -340,7 +340,7 @@ const ROW={
   kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=e!==null&&e<0,now=n!==null&&n<=0&&e>=0;
     return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small></span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
   prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  egz:it=>`<li class="row ek"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
+  egz:it=>`<li class="row ek${it.data&&dd(it.data)<0?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));return `<div class="tile">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(it.nazwa)}</a>`:`<span style="flex:1;padding:8px 0">${esc(it.nazwa)}</span>`}${ed(it)}</div>`}
 };
 const SORT={
@@ -422,9 +422,14 @@ function render(){
     tools=`<div class="tools"><label><input type="checkbox" id="fp"${state.p?' checked':''}> Pokaż minione</label></div>`;
     if(!state.p)arr=arr.filter(i=>(dd(i.do||i.data)??0)>=0);
   }
+  if(t==='egz'){
+    const np=arr.filter(i=>i.data&&(dd(i.data)??0)<0).length;
+    if(np)tools=`<div class="tools"><label><input type="checkbox" id="fpe"${state.pe?' checked':''}> Pokaż minione egzaminy (${np})</label></div>`;
+    if(!state.pe)arr=arr.filter(i=>!i.data||(dd(i.data)??0)>=0);
+  }
   v.innerHTML=head(t)+tools+`<div id="lst">${list(t,arr)}</div>`;
 }
-const state={q:'',s:'',p:false};
+const state={q:'',s:'',p:false,pe:false};
 
 /* formularz */
 function open(t,it,subj){
@@ -497,7 +502,7 @@ $('#view').addEventListener('click',e=>{
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){state.q=e.target.value;const t='nowe';const q=state.q.toLowerCase();
   const arr=of(t).sort(SORT[t]).filter(i=>(!state.s||i.przedmiot===state.s)&&(!q||[i.przedmiot,i.opis,fmt(i.data)].join(' ').toLowerCase().includes(q)));$('#lst').innerHTML=list(t,arr,'Nic nie pasuje do wyszukiwania.')}});
-$('#view').addEventListener('change',e=>{if(e.target.id==='fs'){state.s=e.target.value;render()}if(e.target.id==='fp'){state.p=e.target.checked;render()}});
+$('#view').addEventListener('change',e=>{if(e.target.id==='fs'){state.s=e.target.value;render()}if(e.target.id==='fp'){state.p=e.target.checked;render()}if(e.target.id==='fpe'){state.pe=e.target.checked;render()}});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* wygląd: motywy, tryb, pory roku */
