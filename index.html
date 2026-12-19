@@ -857,6 +857,8 @@ async function welcomeOnce(){
   if(welDone||!role)return;welDone=true;
   let seen=false;try{seen=!!localStorage.getItem(WEL)}catch(e){}
   if(seen)return;
+  const ready=await fetch(PUSH_FN).then(r=>r.ok).catch(()=>false);
+  if(!ready)return;
   const sub=await pushSub().catch(()=>null);
   if(standalone&&(!pushOK||(sub&&Notification.permission==='granted')))return;
   setTimeout(welcome,700);
