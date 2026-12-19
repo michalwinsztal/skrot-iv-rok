@@ -155,6 +155,10 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lk{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .lk:hover{border-color:var(--tint)}
+.lk{gap:7px}
+.lk svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lk.k-doc{--kc:light-dark(#2f6fe0,#4f8ff7)}.lk.k-arkusz{--kc:light-dark(#178a52,#22a565)}.lk.k-prez{--kc:light-dark(#b07d00,#f2b20f)}.lk.k-form{--kc:light-dark(#7650c4,#8a63d2)}.lk.k-plik{--kc:light-dark(#cc3d29,#e0503c)}.lk.k-folder{--kc:light-dark(#c06a2e,#e08a4f)}.lk.k-link{--kc:var(--tint)}
+.lk svg{color:var(--kc)}
 .ed{min-height:36px;font-size:13px;padding:0 10px;color:var(--mute);font-weight:500}
 .empty{color:var(--mute);padding:28px 0;text-align:center}
 .subjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
@@ -329,7 +333,17 @@ function dd(s){const d=pd(s);return d?Math.round((d-today())/864e5):null}
 function when(n){return n===0?'dziś':n===1?'jutro':n>1?'za '+n+' dni':''}
 const cmp=(a,b)=>(a||'').localeCompare(b||'','pl');
 function kind(u){return /\/folders\//.test(u)?'Folder':/\/document\//.test(u)?'Dokument':/\/spreadsheets\//.test(u)?'Arkusz':/\/presentation\//.test(u)?'Prezentacja':/forms\.gle|\/forms\//.test(u)?'Formularz':/\/file\/|open\?id=/.test(u)?'Plik':'Link'}
-function lks(a){const h=(a||[]).filter(l=>/^https:\/\//.test(l.u||'')).map(l=>`<a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n||kind(l.u))}</a>`).join('');return h?`<div class="lks">${h}</div>`:''}
+const KIC={
+Dokument:"<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6'/><path d='M8 13h8M8 17h6'/>",
+Arkusz:"<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6'/><path d='M8 12h8v6H8zM12 12v6M8 15h8'/>",
+Prezentacja:"<rect x='3' y='4' width='18' height='13' rx='2'/><path d='M12 17v4M8 21h8'/><path d='M8 9h8M8 12h5'/>",
+Formularz:"<rect x='4' y='3' width='16' height='18' rx='2'/><path d='M8 8h.01M11 8h5M8 12h.01M11 12h5M8 16h.01M11 16h5'/>",
+Plik:"<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6'/>",
+Folder:"<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>",
+Link:"<path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/>"};
+const KKEY={Dokument:'doc',Arkusz:'arkusz',Prezentacja:'prez',Formularz:'form',Plik:'plik',Folder:'folder',Link:'link'};
+const kIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${KIC[k]||KIC.Link}</svg>`;
+function lks(a){const h=(a||[]).filter(l=>/^https:\/\//.test(l.u||'')).map(l=>{const k=kind(l.u);return `<a class="lk k-${KKEY[k]||'link'}" href="${esc(l.u)}" target="_blank" rel="noopener" title="${esc(k)} – otwiera się w nowej karcie">${kIcon(k)}<span>${esc(l.n||k)}</span></a>`}).join('');return h?`<div class="lks">${h}</div>`:''}
 const ed=it=>role==='editor'?`<button class="ed" data-id="${esc(it.id)}">Edytuj</button>`:'';
 const of=t=>items.filter(i=>i.typ===t);
 
@@ -401,7 +415,7 @@ function render(){
     const n=subjects().find(x=>slug(x)===c),ed=role==='editor';
     const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>(dd(i.do||i.data)??-1)>=0),past=kal.filter(i=>(dd(i.do||i.data)??-1)<0);
     const sec=(t,title,arr,empty)=>`<section class="ps"><div class="sh"><h3>${title}</h3>${ed?`<button data-add="${t}" data-subj="${esc(n)}">+ Dodaj</button>`:''}</div>${list(t,arr,empty)}</section>`;
-    v.style.setProperty('--c',colorOf(n));v.innerHTML=`<a class="back" href="#skrot">← Strona główna</a><div class="sh ph"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold" href="${esc(folderOf(n))}" target="_blank" rel="noopener">Folder przedmiotu na Dysku</a>`:''}</div>`+
+    v.style.setProperty('--c',colorOf(n));v.innerHTML=`<a class="back" href="#skrot">← Strona główna</a><div class="sh ph"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold k-folder" href="${esc(folderOf(n))}" target="_blank" rel="noopener">${kIcon('Folder')}<span>Folder przedmiotu na Dysku</span></a>`:''}</div>`+
       (n==='INNE'?'<p class="note" style="margin:-6px 0 14px">Wpisy, które nie należą do żadnego przedmiotu z listy: praktyki, admissio, wydarzenia rocznika itp.</p>':'')+
       sec('kal','Najbliższe terminy',up,'Brak nadchodzących terminów.')+
       sec('nowe','Ostatnio przesłane',bySubj(n,'nowe').sort(SORT.nowe),'Brak materiałów.')+
