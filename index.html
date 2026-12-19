@@ -58,6 +58,17 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+#pbar{background:linear-gradient(90deg,#3a2155,#5a2a3e 55%,#7a3f22);border-bottom:1px solid rgba(255,255,255,.12)}
+#pbar[hidden]{display:none}
+.pbi{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
+.pbic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);color:#ffd2b0;animation:pbRing 2.4s ease-in-out infinite}
+.pbic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pbRing{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}85%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.pbic{animation:none}}
+.pbt{flex:1;display:grid;min-width:0;line-height:1.25;color:#fff}.pbt b{font-size:15px}.pbt small{font-size:13px;color:rgba(255,255,255,.78)}
+#pb-on{flex:none;min-height:40px;padding:0 18px;background:#fff!important;color:#3a2155!important;border:0;border-radius:999px;font-weight:700}
+#pb-on:disabled{opacity:.7}
+#pb-x{flex:none;min-height:36px;width:36px;padding:0;display:grid;place-items:center;background:none;border:0;color:rgba(255,255,255,.75);font-size:22px;line-height:1}
 #iab{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;overflow:auto;color-scheme:dark;color:#f1eff3;background:radial-gradient(ellipse 40% 55% at 5% 20%,rgba(75,42,107,.55),transparent 70%),radial-gradient(ellipse 38% 50% at 95% 75%,rgba(165,82,45,.42),transparent 70%),#000}
 .iabc{width:min(420px,100%);display:grid;gap:12px;padding:26px;border-radius:18px;background:rgba(20,18,24,.95);border:1px solid rgba(255,255,255,.08);border-top:3px solid #e08a4f;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .iabc img{width:min(260px,75%);height:auto;justify-self:center}
@@ -109,6 +120,7 @@ nav a{position:relative}
 @media (hover:hover){nav a:not([aria-current]):hover{opacity:1;background:rgba(255,255,255,.08)}}
 </style>
 <div class="tb" id="tb">
+  <div id="pbar" hidden><div class="wrap pbi"><span class="pbic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="pbt"><b id="pb-t">Włącz powiadomienia</b><small id="pb-s">Dostaniesz znać o nowych plikach i terminach.</small></span><button class="pri" id="pb-on">Włącz</button><button id="pb-x" aria-label="Ukryj na kilka dni" title="Ukryj na kilka dni">×</button></div></div>
   <div class="wrap tbi">
     <div class="tl">
       <button id="srch" class="ib" title="Szukaj we wszystkich wpisach" aria-label="Szukaj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Szukaj</span></button>
@@ -777,7 +789,7 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushSub(){if(!pushOK)return null;const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null}
-async function pushMenu(){
+async function pushMenu(){pbarUpdate();
   const b=$('#m-push'),tx=$('#m-push-t');if(!b)return;
   if(!role){b.hidden=true;return}
   if(isIOS&&!standalone){b.hidden=false;tx.textContent='Powiadomienia – jak włączyć';b.dataset.s='ios';return}
@@ -789,16 +801,19 @@ async function pushMenu(){
 }
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function pushOn(){
-  const perm=await Notification.requestPermission();
-  if(perm!=='granted'){toast(perm==='denied'?'Powiadomienia są zablokowane w przeglądarce.':'Nie włączono powiadomień.');return pushMenu()}
+  let krok='zgoda';
   try{
-    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
-    const k=await (await fetch(PUSH_FN)).json();if(!k.key)throw new Error('brak klucza');
-    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
-    const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',p:pass,sub:sub.toJSON()})});
-    if(!r.ok)throw new Error('zapis '+r.status);
-    toast('Powiadomienia włączone. Dostaniesz znać o nowych wpisach.');
-  }catch(e){console.log(e);toast('Nie udało się włączyć powiadomień. Spróbuj później.')}
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast(perm==='denied'?'Powiadomienia są zablokowane – odblokuj je w ustawieniach strony lub telefonu.':'Nie włączono powiadomień – wybierz „Zezwól”.');return pushMenu()}
+    krok='usługa';const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    krok='klucz';const kr=await fetch(PUSH_FN);const k=await kr.json().catch(()=>({}));if(!kr.ok||!k.key)throw new Error('kod '+kr.status);
+    krok='subskrypcja';let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(k.key);if(a.length!==b.length||a.some((x,i)=>x!==b[i])){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
+    krok='zapis';const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',p:pass,sub:sub.toJSON()})});
+    if(!r.ok)throw new Error('kod '+r.status);
+    toast('Powiadomienia włączone ✓ Dostaniesz znać o nowych plikach i terminach.');
+  }catch(e){console.log('powiadomienia',krok,e);toast(`Nie udało się włączyć powiadomień (krok: ${krok}${e&&e.message?', '+String(e.message).slice(0,60):''}). Napisz to Michałowi.`)}
   pushMenu();
 }
 async function pushOff(){
@@ -831,6 +846,28 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   let prev='';try{prev=sessionStorage.getItem('skrot-foldery')||''}catch(e){}
   if(k===foldSent||k===prev||k==='{}')return;foldSent=k;
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+/* pasek z dzwonkiem: jednym przyciskiem włącza powiadomienia */
+const PBX='skrot-pasek-ukryty';
+async function pbarUpdate(){
+  const pb=$('#pbar');if(!pb)return;const hide=()=>{pb.hidden=true};
+  if(!role||(typeof inApp!=='undefined'&&inApp))return hide();
+  let x=0;try{x=+localStorage.getItem(PBX)||0}catch(e){}
+  if(Date.now()-x<3*864e5)return hide();
+  const t=$('#pb-t'),sm=$('#pb-s'),on=$('#pb-on');on.disabled=false;
+  if(isIOS&&!standalone){t.textContent='Powiadomienia na iPhonie';sm.textContent='Najpierw dodaj BilApkę do ekranu początkowego.';on.textContent='Jak?';on.dataset.a='ios';pb.hidden=false;return}
+  if(!pushOK)return hide();
+  if(Notification.permission==='denied'){t.textContent='Powiadomienia są zablokowane';sm.textContent='Możesz je odblokować w ustawieniach.';on.textContent='Jak?';on.dataset.a='blok';pb.hidden=false;return}
+  const sub=await pushSub().catch(()=>null);
+  if(sub&&Notification.permission==='granted')return hide();
+  t.textContent='Włącz powiadomienia';sm.textContent='Dostaniesz znać o nowych plikach i terminach.';on.textContent='Włącz';on.dataset.a='on';pb.hidden=false;
+}
+$('#pb-on').addEventListener('click',async()=>{const on=$('#pb-on'),a=on.dataset.a;
+  if(a==='ios')return sheet(`<h2>Powiadomienia na iPhonie</h2><p class="hint">iPhone pozwala na powiadomienia tylko z aplikacji dodanej do ekranu początkowego.</p><h3>1. Dodaj BilApkę</h3><p>W Safari stuknij <b>Udostępnij</b> <span class="kb">⬆︎</span>, wybierz <b>„Do ekranu początkowego”</b> i <b>Dodaj</b>.</p><h3>2. Otwórz z ikonki</h3><p>Otwórz BilApkę z nowej ikonki na ekranie. U góry zobaczysz dzwonek – stuknij <b>Włącz</b>.</p>`);
+  if(a==='blok')return sheet(`<h2>Odblokuj powiadomienia</h2><p class="hint">Wcześniej wybrano „Nie zezwalaj”.</p><h3>Telefon z Androidem</h3><p>Przytrzymaj ikonkę BilApki → <b>Informacje o aplikacji</b> → <b>Powiadomienia</b> → włącz. W przeglądarce: kłódka obok adresu → <b>Uprawnienia</b> → <b>Powiadomienia</b>.</p><h3>iPhone</h3><p><b>Ustawienia</b> → <b>Powiadomienia</b> → <b>BilApka</b> → <b>Pozwalaj na powiadomienia</b>.</p><h3>Komputer</h3><p>Kliknij ikonkę obok adresu strony → <b>Powiadomienia</b> → <b>Zezwalaj</b>, potem odśwież stronę.</p>`);
+  on.disabled=true;on.textContent='Włączam…';await pushOn();pbarUpdate();
+});
+$('#pb-x').addEventListener('click',()=>{try{localStorage.setItem(PBX,String(Date.now()))}catch(e){}$('#pbar').hidden=true;toast('Ukryto na 3 dni. Powiadomienia włączysz też w menu ⋯.')});
 /* powitanie po pierwszym zalogowaniu: powiadomienia i instalacja */
 const WEL='skrot-powitanie',WEL_STOP='skrot-powitanie-stop',WEL_SES='skrot-powitanie-sesja';let welOpen=false;
 const isAndroid=/Android/i.test(navigator.userAgent);
@@ -856,25 +893,17 @@ function welInst(){
 }
 async function welcome(){
   welOpen=true;
-  const ios=isIOS&&!standalone;
-  const step=(n,ic,t,body)=>`<div class="wstep"><span class="wn">${ic}</span><div><h3>${n}. ${t}</h3>${body}</div></div>`;
-  const push=step(ios?2:1,ICB,'Powiadomienia',await welPush()),inst=step(ios?1:2,ICI,'Aplikacja na telefonie i komputerze',welInst());
-  sheet(`<div class="wel"><img src="logo-pasek.webp" alt="" width="900" height="309"><h2>Witaj w BilApce!</h2><p class="hint">Dwie rzeczy, które warto zrobić od razu – zajmą chwilę.</p>${ios?inst+push:push+inst}<p class="hint">Możesz to zrobić także później: menu <b>⋯</b> → „Włącz powiadomienia” i „Zainstaluj aplikację”. Przypomnę o tym przy następnym otwarciu.</p><button class="wstop" id="w-stop">Nie przypominaj mi</button></div>`);
+  sheet(`<div class="wel"><img src="logo-pasek.webp" alt="" width="900" height="309"><h2>Witaj w BilApce!</h2><p class="hint">Zainstaluj BilApkę – będzie miała własną ikonkę i otworzy się jak zwykła aplikacja.</p><div class="wstep"><span class="wn">${ICI}</span><div><h3>Zainstaluj aplikację</h3>${welInst()}</div></div><div class="wstep"><span class="wn">${ICB}</span><div><h3>Potem powiadomienia</h3><p>Po otwarciu BilApki z ikonki zobaczysz u góry dzwonek. Jedno stuknięcie w <b>Włącz</b> i gotowe.</p></div></div><button class="wstop" id="w-stop">Nie przypominaj mi</button></div>`);
   $('#xok').textContent='Gotowe';
-  $('#w-push')?.addEventListener('click',async e=>{e.target.disabled=true;await pushOn();if(welOpen)welcome()});
-  $('#w-inst')?.addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.then(c=>{instEv=null;if(c.outcome==='accepted')toast('BilApka jest instalowana.');if(welOpen)welcome()})});
-  $('#w-stop')?.addEventListener('click',()=>{try{localStorage.setItem(WEL_STOP,'1')}catch(e){}shut();toast('Dobrze, nie będę przypominać. Opcje są w menu ⋯.')});
+  $('#w-inst')?.addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.then(c=>{instEv=null;if(c.outcome==='accepted')toast('BilApka jest instalowana. Otwórz ją z ikonki.');if(welOpen)welcome()})});
+  $('#w-stop')?.addEventListener('click',()=>{try{localStorage.setItem(WEL_STOP,'1')}catch(e){}shut();toast('Dobrze, nie będę przypominać. Instalacja jest w menu ⋯.')});
   try{sessionStorage.setItem(WEL_SES,'1')}catch(e){}
 }
 let welDone=false;
 async function welcomeOnce(){
-  if(welDone||!role||inApp)return;welDone=true;
+  if(welDone||!role||inApp||standalone)return;welDone=true;
   let stop=false,shown=false;try{stop=!!localStorage.getItem(WEL_STOP);shown=!!sessionStorage.getItem(WEL_SES)}catch(e){}
   if(stop||shown)return;
-  const ready=await fetch(PUSH_FN).then(r=>r.ok).catch(()=>false);
-  if(!ready)return;
-  const sub=await pushSub().catch(()=>null),pushDone=!pushOK&&!isIOS||(sub&&Notification.permission==='granted');
-  if(standalone&&(pushDone||!pushOK))return;
   setTimeout(welcome,700);
 }
 addEventListener('beforeinstallprompt',()=>{if(welOpen&&xp.classList.contains('on')&&$('#xb .wel'))setTimeout(welcome,0)});
