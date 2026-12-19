@@ -210,6 +210,16 @@ details.ps summary{cursor:pointer;font-weight:600;color:var(--mute);padding:8px 
 <style>
 #ap{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #ap.on{display:flex}
+#ap{background:none;padding:0;overflow:hidden;pointer-events:none;align-items:stretch;justify-content:flex-end}
+#ap .pbox{pointer-events:auto;width:min(460px,50vw);height:100%;border-radius:18px 0 0 18px;padding:0;gap:0;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.45);border-left:1px solid var(--line);animation:apIn .2s ease-out}
+#ap .aph{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+#ap .aph h2{flex:1;margin:0;font-size:24px}
+#ap .aph button{min-height:42px;padding:0 16px}
+#ap .apb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px;display:grid;gap:10px;align-content:start}
+#ap .sw{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+@keyframes apIn{from{transform:translateX(30px);opacity:0}}
+@media (max-width:760px){#ap{align-items:flex-end}#ap .pbox{width:100%;height:52vh;height:52dvh;border-radius:18px 18px 0 0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.5);animation-name:apUp}#ap .aph{position:relative;padding-top:20px}#ap .aph::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}}
+@keyframes apUp{from{transform:translateY(40px);opacity:0}}
 .pbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(560px,100%);padding:24px;display:grid;gap:10px}
 .pbox h2{font-size:26px}
 .pbox h3{font:600 15px/1.3 var(--fb);color:var(--mute);margin:8px 0 0}
@@ -263,14 +273,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
 </style>
 <div id="ap">
   <div class="pbox" role="dialog" aria-label="Wygląd">
-    <h2>Wygląd</h2>
-    <p class="hint">Te ustawienia zapisują się tylko na Twoim urządzeniu, więc każdy wybiera dla siebie.</p>
+    <div class="aph"><h2>Wygląd</h2><button id="apno">Anuluj</button><button class="pri" id="apok">Zapisz</button></div>
+    <div class="apb">
+    <p class="hint">Kliknij skórkę – od razu zobaczysz ją w aplikacji. Zapisuje się tylko na Twoim urządzeniu.</p>
     <h3>Motyw</h3>
     <div class="sw" id="sw"></div>
     <h3>Tryb</h3>
     <div class="seg" id="md"><button data-m="auto">Jak w systemie</button><button data-m="light">Jasny</button><button data-m="dark">Ciemny</button></div>
     <label class="chk"><input type="checkbox" id="anim"> Animacje pór roku w nagłówku</label>
-    <div class="act"><button class="pri" id="apok">Gotowe</button></div>
+    </div>
   </div>
 </div>
 <style>
@@ -586,13 +597,17 @@ function applyLook(){
   $('#anim').checked=pref.anim;
 }
 function saveLook(){try{localStorage.setItem('skrot-wyglad',JSON.stringify(pref))}catch(e){}applyLook()}
-$('#look').addEventListener('click',()=>{$('#ap').classList.add('on');setTimeout(()=>$('#sw [aria-pressed=true]')?.focus(),30)});
-$('#apok').addEventListener('click',()=>$('#ap').classList.remove('on'));
-$('#ap').addEventListener('click',e=>{if(e.target.id==='ap')$('#ap').classList.remove('on')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ap').classList.remove('on')});
-$('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pref.skin=b.dataset.s;saveLook()}});
-$('#md').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){pref.mode=b.dataset.m;saveLook()}});
-$('#anim').addEventListener('change',e=>{pref.anim=e.target.checked;saveLook()});
+let apSnap=null;const apOpen=()=>$('#ap').classList.contains('on');
+function lookChange(){if(apOpen())applyLook();else saveLook()}
+function apClose(save){if(!apOpen())return;if(save)saveLook();else if(apSnap){pref=JSON.parse(apSnap);applyLook()}apSnap=null;$('#ap').classList.remove('on')}
+$('#look').addEventListener('click',()=>{apSnap=JSON.stringify(pref);$('#ap').classList.add('on');if(innerWidth<=760)scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const b=$('#sw [aria-pressed=true]');b?.scrollIntoView({block:'center'});b?.focus({preventScroll:true})},60)});
+$('#apok').addEventListener('click',()=>{apClose(true);toast('Zapisano wygląd.')});
+$('#apno').addEventListener('click',()=>apClose(false));
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')apClose(false)});
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pref.skin=b.dataset.s;lookChange()}});
+$('#md').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){pref.mode=b.dataset.m;lookChange()}});
+$('#anim').addEventListener('change',e=>{pref.anim=e.target.checked;lookChange()});
 applyLook();
 
 render();
@@ -638,7 +653,7 @@ $('#lf').addEventListener('submit',async e=>{
 const tbm=$('#menu'),xp=$('#xp'),xb=$('#xb'),SEEN='skrot-widziane';
 const isDark=()=>pref.mode==='dark'||(pref.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function syncMode(){const d=isDark(),t=d?'tryb jasny':'tryb ciemny';document.documentElement.dataset.dk=d?'1':'';$('#mode').title='Włącz '+t;$('#mode').setAttribute('aria-label','Włącz '+t);$('#m-mode-t').textContent='Włącz '+t}
-function toggleMode(){pref.mode=isDark()?'light':'dark';saveLook();syncMode()}
+function toggleMode(){pref.mode=isDark()?'light':'dark';lookChange();syncMode()}
 function sheet(h){xb.innerHTML=h+'<div class="act"><button class="pri" id="xok">Zamknij</button></div>';xb.querySelectorAll('.ed').forEach(b=>b.remove());xp.classList.add('on')}
 function shut(){xp.classList.remove('on')}
 function seen(){try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}}
