@@ -58,6 +58,14 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+#iab{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;overflow:auto;color-scheme:dark;color:#f1eff3;background:radial-gradient(ellipse 40% 55% at 5% 20%,rgba(75,42,107,.55),transparent 70%),radial-gradient(ellipse 38% 50% at 95% 75%,rgba(165,82,45,.42),transparent 70%),#000}
+.iabc{width:min(420px,100%);display:grid;gap:12px;padding:26px;border-radius:18px;background:rgba(20,18,24,.95);border:1px solid rgba(255,255,255,.08);border-top:3px solid #e08a4f;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.iabc img{width:min(260px,75%);height:auto;justify-self:center}
+.iabc h2{margin:4px 0 0;font-size:24px;color:#fff}.iabc p,.iabc li{margin:0;color:#c9c5ce;line-height:1.45}.iabc ol{margin:0;padding-left:20px;display:grid;gap:6px}.iabc b{color:#fff}
+.iabb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #2c2b31;background:#141317;color:#f1eff3;font-size:16px}
+.iabb.pri{background:#3a2155;border-color:#3a2155;color:#fff}
+.iabx{background:none;border:0;color:#8f8a96;text-decoration:underline;min-height:40px}
+.wstop{justify-self:center;background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:500;min-height:36px}
 #xp:has(.wel){background:rgba(8,6,12,.62);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8);align-items:center}
 #xb:has(.wel){background:light-dark(#fff,#141317);border:1px solid var(--line);border-top:3px solid #e08a4f;box-shadow:0 24px 60px rgba(0,0,0,.5);max-width:560px}
 .wel{display:grid;gap:12px}
@@ -824,7 +832,7 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   if(k===foldSent||k===prev||k==='{}')return;foldSent=k;
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
 /* powitanie po pierwszym zalogowaniu: powiadomienia i instalacja */
-const WEL='skrot-powitanie';let welOpen=false;
+const WEL='skrot-powitanie',WEL_STOP='skrot-powitanie-stop',WEL_SES='skrot-powitanie-sesja';let welOpen=false;
 const isAndroid=/Android/i.test(navigator.userAgent);
 const isMacSafari=!isIOS&&/Macintosh/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent);
 const ICB=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
@@ -851,25 +859,43 @@ async function welcome(){
   const ios=isIOS&&!standalone;
   const step=(n,ic,t,body)=>`<div class="wstep"><span class="wn">${ic}</span><div><h3>${n}. ${t}</h3>${body}</div></div>`;
   const push=step(ios?2:1,ICB,'Powiadomienia',await welPush()),inst=step(ios?1:2,ICI,'Aplikacja na telefonie i komputerze',welInst());
-  sheet(`<div class="wel"><img src="logo-pasek.webp" alt="" width="900" height="309"><h2>Witaj w BilApce!</h2><p class="hint">Dwie rzeczy, które warto zrobić od razu – zajmą chwilę.</p>${ios?inst+push:push+inst}<p class="hint">Możesz to zrobić także później: menu <b>⋯</b> → „Włącz powiadomienia” i „Zainstaluj aplikację”.</p></div>`);
+  sheet(`<div class="wel"><img src="logo-pasek.webp" alt="" width="900" height="309"><h2>Witaj w BilApce!</h2><p class="hint">Dwie rzeczy, które warto zrobić od razu – zajmą chwilę.</p>${ios?inst+push:push+inst}<p class="hint">Możesz to zrobić także później: menu <b>⋯</b> → „Włącz powiadomienia” i „Zainstaluj aplikację”. Przypomnę o tym przy następnym otwarciu.</p><button class="wstop" id="w-stop">Nie przypominaj mi</button></div>`);
   $('#xok').textContent='Gotowe';
   $('#w-push')?.addEventListener('click',async e=>{e.target.disabled=true;await pushOn();if(welOpen)welcome()});
   $('#w-inst')?.addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.then(c=>{instEv=null;if(c.outcome==='accepted')toast('BilApka jest instalowana.');if(welOpen)welcome()})});
-  try{localStorage.setItem(WEL,'1')}catch(e){}
+  $('#w-stop')?.addEventListener('click',()=>{try{localStorage.setItem(WEL_STOP,'1')}catch(e){}shut();toast('Dobrze, nie będę przypominać. Opcje są w menu ⋯.')});
+  try{sessionStorage.setItem(WEL_SES,'1')}catch(e){}
 }
 let welDone=false;
 async function welcomeOnce(){
-  if(welDone||!role)return;welDone=true;
-  let seen=false;try{seen=!!localStorage.getItem(WEL)}catch(e){}
-  if(seen)return;
+  if(welDone||!role||inApp)return;welDone=true;
+  let stop=false,shown=false;try{stop=!!localStorage.getItem(WEL_STOP);shown=!!sessionStorage.getItem(WEL_SES)}catch(e){}
+  if(stop||shown)return;
   const ready=await fetch(PUSH_FN).then(r=>r.ok).catch(()=>false);
   if(!ready)return;
-  const sub=await pushSub().catch(()=>null);
-  if(standalone&&(!pushOK||(sub&&Notification.permission==='granted')))return;
+  const sub=await pushSub().catch(()=>null),pushDone=!pushOK&&!isIOS||(sub&&Notification.permission==='granted');
+  if(standalone&&(pushDone||!pushOK))return;
   setTimeout(welcome,700);
 }
 addEventListener('beforeinstallprompt',()=>{if(welOpen&&xp.classList.contains('on')&&$('#xb .wel'))setTimeout(welcome,0)});
 new MutationObserver(()=>{if(!xp.classList.contains('on'))welOpen=false}).observe(xp,{attributes:true,attributeFilter:['class']});
+/* link otwarty w Messengerze / Facebooku / Instagramie → przeglądarka */
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram/i.test(navigator.userAgent);
+(function(){
+  if(!inApp)return;
+  const url=location.href,host=location.host+location.pathname+location.search+location.hash;
+  const andr=/Android/i.test(navigator.userAgent),ios=/iP(hone|ad|od)/.test(navigator.userAgent);
+  const intent='intent://'+host+'#Intent;scheme=https;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+  if(andr){try{location.href=intent}catch(e){}}
+  const box=document.createElement('div');box.id='iab';
+  box.innerHTML=`<div class="iabc"><img src="logo-pasek.webp" alt="BilApka" width="900" height="309"><h2>Otwórz BilApkę w przeglądarce</h2>`+
+   (andr?`<p>Jesteś w przeglądarce Messengera. Tutaj nie działają powiadomienia ani instalacja aplikacji.</p><a class="pri iabb" href="${intent}">Otwórz w Chrome</a><p class="hint">Jeśli nic się nie dzieje: stuknij <b>⋮</b> w prawym górnym rogu i wybierz <b>„Otwórz w przeglądarce”</b>.</p>`
+         :`<p>Jesteś w przeglądarce Messengera. Tutaj nie działają powiadomienia ani instalacja aplikacji.</p><ol><li>Stuknij <b>⋯</b> w prawym górnym rogu (albo ikonę kompasu na dole).</li><li>Wybierz <b>„Otwórz w przeglądarce zewnętrznej”</b> lub <b>„Otwórz w Safari”</b>.</li></ol>`+(ios?`<a class="pri iabb" href="x-safari-${url}">Spróbuj otworzyć w Safari</a>`:'')+`<button class="iabb" id="iab-copy">Kopiuj link</button><p class="hint">Możesz też skopiować link i wkleić go w Safari.</p>`)+
+   `<button class="iabx" id="iab-x">Zostań tutaj</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#iab-x').onclick=()=>box.remove();
+  const cp=box.querySelector('#iab-copy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.textContent='Skopiowano ✓'}catch(e){prompt('Skopiuj link:',url)}};
+})();
 (async()=>{
   try{
     const c=await (await fetch('supabase-config.json',{cache:'no-store'})).json();
