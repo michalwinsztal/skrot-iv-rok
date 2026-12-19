@@ -834,7 +834,6 @@ async function pushOn(){
     if(!r.ok)throw new Error('kod '+r.status);
     toast('Powiadomienia włączone ✓ Dostaniesz znać o nowych plikach i terminach.');
   }catch(e){console.log('powiadomienia',krok,e);
-    if(krok==='subskrypcja'&&/push service|AbortError|not available/i.test((e&&e.name||'')+' '+(e&&e.message||''))){try{localStorage.setItem(NOG,'1')}catch(_){}pushMenu();return ntfySheet()}
     toast(`Nie udało się włączyć powiadomień (krok: ${krok}${e&&e.message?', '+String(e.message).slice(0,60):''}). Napisz to Michałowi.`)}
   pushMenu();
 }
@@ -870,18 +869,6 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 let polowa=(()=>{const d=new Date();return d.toDateString()+(d.getHours()>=15)})();setInterval(()=>{const d=new Date(),k=d.toDateString()+(d.getHours()>=15);if(polowa&&k!==polowa&&loaded)render();polowa=k},60000);
-/* telefony bez usług Google (np. Huawei): powiadomienia przez aplikację ntfy */
-const NOG='skrot-bez-google',NTF='skrot-ntfy';
-async function ntfySheet(){
-  let topic=null;try{const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ntfy',p:pass})});topic=(await r.json()).topic||null}catch(e){}
-  const link=topic?`ntfy://ntfy.sh/${encodeURIComponent(topic)}?display=BilApka`:'';
-  sheet(`<div class="wel"><h2>Powiadomienia na telefonie bez Google</h2><p class="hint">Ten telefon (np. Huawei) nie ma usług Google, przez które przeglądarki dostarczają powiadomienia. Zamiast tego użyjemy darmowej aplikacji <b>ntfy</b> – działa bez Google.</p>
-  <div class="wstep"><span class="wn">1</span><div><h3>Pobierz aplikację ntfy</h3><p>Otwórz stronę ntfy w F-Droid, przewiń do wersji i stuknij <b>„Pobierz APK”</b>, potem zainstaluj plik (telefon zapyta o zgodę na instalację z tego źródła – zezwól).</p><a class="pri iabb" href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">Otwórz ntfy w F-Droid</a></div></div>
-  <div class="wstep"><span class="wn">2</span><div><h3>Dodaj kanał BilApki</h3>${topic?`<p>Po instalacji stuknij przycisk – ntfy otworzy się i zapisze kanał rocznika.</p><a class="pri iabb" href="${link}">Dodaj kanał BilApki</a>`:`<p>Kanał rocznika nie jest jeszcze włączony. Daj znać Michałowi.</p>`}</div></div>
-  <div class="wstep"><span class="wn">3</span><div><h3>Zezwól ntfy działać w tle</h3><p>W ustawieniach telefonu: <b>Bateria → Uruchamianie aplikacji → ntfy</b> – ustaw ręcznie i włącz wszystkie trzy przełączniki. Inaczej Huawei uśpi ntfy i powiadomienia nie dojdą.</p></div></div>
-  ${topic?`<button class="pri" id="ntfy-ok">Gotowe – mam ntfy</button>`:''}</div>`);
-  $('#ntfy-ok')?.addEventListener('click',()=>{try{localStorage.setItem(NTF,'1')}catch(e){}shut();pbarUpdate();toast('Gotowe. Powiadomienia BilApki przyjdą przez ntfy.')});
-}
 /* pasek z dzwonkiem: jednym przyciskiem włącza powiadomienia */
 const PBX='skrot-pasek-ukryty';
 async function pbarUpdate(){
@@ -891,8 +878,6 @@ async function pbarUpdate(){
   if(Date.now()-x<3*864e5)return hide();
   const t=$('#pb-t'),sm=$('#pb-s'),on=$('#pb-on');on.disabled=false;
   if(isIOS&&!standalone){t.textContent='Powiadomienia na iPhonie';sm.textContent='Najpierw dodaj BilApkę do ekranu początkowego.';on.textContent='Jak?';on.dataset.a='ios';pb.hidden=false;return}
-  let nog=false,nt=false;try{nog=!!localStorage.getItem(NOG);nt=!!localStorage.getItem(NTF)}catch(e){}
-  if(nog){if(nt)return hide();t.textContent='Powiadomienia przez aplikację ntfy';sm.textContent='Ten telefon nie ma usług Google – jest na to sposób.';on.textContent='Jak?';on.dataset.a='ntfy';pb.hidden=false;return}
   if(!pushOK)return hide();
   if(Notification.permission==='denied'){t.textContent='Powiadomienia są zablokowane';sm.textContent='Możesz je odblokować w ustawieniach.';on.textContent='Jak?';on.dataset.a='blok';pb.hidden=false;return}
   const sub=await pushSub().catch(()=>null);
@@ -900,7 +885,6 @@ async function pbarUpdate(){
   t.textContent='Włącz powiadomienia';sm.textContent='Dostaniesz znać o nowych plikach i terminach.';on.textContent='Włącz';on.dataset.a='on';pb.hidden=false;
 }
 $('#pb-on').addEventListener('click',async()=>{const on=$('#pb-on'),a=on.dataset.a;
-  if(a==='ntfy')return ntfySheet();
   if(a==='ios')return sheet(`<h2>Powiadomienia na iPhonie</h2><p class="hint">iPhone pozwala na powiadomienia tylko z aplikacji dodanej do ekranu początkowego.</p><h3>1. Dodaj BilApkę</h3><p>W Safari stuknij <b>Udostępnij</b> <span class="kb">⬆︎</span>, wybierz <b>„Do ekranu początkowego”</b> i <b>Dodaj</b>.</p><h3>2. Otwórz z ikonki</h3><p>Otwórz BilApkę z nowej ikonki na ekranie. U góry zobaczysz dzwonek – stuknij <b>Włącz</b>.</p>`);
   if(a==='blok')return sheet(`<h2>Odblokuj powiadomienia</h2><p class="hint">Wcześniej wybrano „Nie zezwalaj”.</p><h3>Telefon z Androidem</h3><p>Przytrzymaj ikonkę BilApki → <b>Informacje o aplikacji</b> → <b>Powiadomienia</b> → włącz. W przeglądarce: kłódka obok adresu → <b>Uprawnienia</b> → <b>Powiadomienia</b>.</p><h3>iPhone</h3><p><b>Ustawienia</b> → <b>Powiadomienia</b> → <b>BilApka</b> → <b>Pozwalaj na powiadomienia</b>.</p><h3>Komputer</h3><p>Kliknij ikonkę obok adresu strony → <b>Powiadomienia</b> → <b>Zezwalaj</b>, potem odśwież stronę.</p>`);
   on.disabled=true;on.textContent='Włączam…';await pushOn();pbarUpdate();

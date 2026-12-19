@@ -31,8 +31,6 @@ export default async (req) => {
     return json({ ok: true });
   }
 
-  if (b.action === 'ntfy') return json({ ok: true, topic: env('NTFY_TOPIC') || null });
-
   if (role !== 'editor') return json({ error: 'Tylko dla edytora' }, 403);
 
   if (b.action === 'send') {
