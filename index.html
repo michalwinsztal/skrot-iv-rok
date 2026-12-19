@@ -37,7 +37,8 @@ header .wrap{position:relative;z-index:1}
 .lc{background:#f4eede;border-radius:14px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .logo{display:block;width:clamp(180px,30vw,280px);height:auto}
 .hd{display:flex;flex-direction:column;gap:16px;align-items:center;padding-bottom:20px}
-.tb{background:radial-gradient(ellipse 330px 130px at 50% 42%,rgba(240,160,112,.30),transparent 70%),radial-gradient(ellipse 30% 130% at 12% 30%,rgba(75,42,107,.7),transparent 70%),radial-gradient(ellipse 28% 120% at 88% 70%,rgba(165,82,45,.65),transparent 70%),radial-gradient(ellipse 30% 120% at 70% 0%,rgba(122,22,48,.6),transparent 70%),#26272d;border-bottom:3px solid;border-image:linear-gradient(90deg,transparent,#e08a4f 20%,#f0a070 50%,#e08a4f 80%,transparent) 1;margin-bottom:clamp(18px,4vw,32px)}
+.tb{background:radial-gradient(ellipse 330px 130px at 50% 42%,rgba(240,160,112,.30),transparent 70%),radial-gradient(ellipse 30% 130% at 12% 30%,rgba(75,42,107,.7),transparent 70%),radial-gradient(ellipse 28% 120% at 88% 70%,rgba(165,82,45,.65),transparent 70%),radial-gradient(ellipse 30% 120% at 70% 0%,rgba(122,22,48,.6),transparent 70%),#26272d;border-bottom:3px solid;border-image:linear-gradient(90deg,transparent,#e08a4f 20%,#f0a070 50%,#e08a4f 80%,transparent) 1;position:sticky;top:0;z-index:20;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+header{padding-top:clamp(18px,4vw,32px)!important}
 .tbi{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding-top:8px;padding-bottom:8px}
 .tl,.tr{display:flex;gap:8px}.tr{justify-content:flex-end}
 .tb .lc{background:none;border-radius:0;padding:0;box-shadow:none}
@@ -86,23 +87,23 @@ nav a .ns{display:none}
 nav a{position:relative}
 @media (hover:hover){nav a:not([aria-current]):hover{opacity:1;background:rgba(255,255,255,.08)}}
 </style>
-<header>
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="tb">
-    <div class="wrap tbi">
-      <div class="tl">
-        <button id="srch" class="ib" title="Szukaj we wszystkich wpisach" aria-label="Szukaj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Szukaj</span></button>
-        <button id="news" class="ib" title="Nowości" aria-label="Nowości"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Nowości</span><b id="nb" hidden></b></button>
-        <button id="addq" class="ib wide" title="Dodaj wpis" aria-label="Dodaj wpis" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Dodaj</span></button>
-      </div>
-      <div class="lc"><img class="logo" src="logo-pasek.webp" alt="BilApka – Rocznik św. Józefa Bilczewskiego" width="900" height="309"></div>
-      <div class="tr">
-        <button id="mode" class="ib sq wide" title="Tryb ciemny" aria-label="Włącz tryb ciemny"><span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span></button>
-        <button id="look" class="ib" title="Wygląd" aria-label="Wygląd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/></svg><span>Wygląd</span></button>
-        <button id="more" class="ib sq" title="Więcej" aria-label="Więcej opcji" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
-      </div>
+<div class="tb" id="tb">
+  <div class="wrap tbi">
+    <div class="tl">
+      <button id="srch" class="ib" title="Szukaj we wszystkich wpisach" aria-label="Szukaj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Szukaj</span></button>
+      <button id="news" class="ib" title="Nowości" aria-label="Nowości"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Nowości</span><b id="nb" hidden></b></button>
+      <button id="addq" class="ib wide" title="Dodaj wpis" aria-label="Dodaj wpis" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Dodaj</span></button>
+    </div>
+    <div class="lc"><img class="logo" src="logo-pasek.webp" alt="BilApka – Rocznik św. Józefa Bilczewskiego" width="900" height="309"></div>
+    <div class="tr">
+      <button id="mode" class="ib sq wide" title="Tryb ciemny" aria-label="Włącz tryb ciemny"><span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span></button>
+      <button id="look" class="ib" title="Wygląd" aria-label="Wygląd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/></svg><span>Wygląd</span></button>
+      <button id="more" class="ib sq" title="Więcej" aria-label="Więcej opcji" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
     </div>
   </div>
+</div>
+<header>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div class="wrap hd">
     <div class="id">
       <div>
@@ -273,9 +274,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
   </div>
 </div>
 <style>
-#login{position:fixed;inset:0;z-index:40;background:var(--band);display:none;align-items:center;justify-content:center;padding:20px}
+#login{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;color-scheme:dark;background:radial-gradient(ellipse 40% 55% at 5% 20%,rgba(75,42,107,.55),transparent 70%),radial-gradient(ellipse 38% 50% at 95% 75%,rgba(165,82,45,.42),transparent 70%),radial-gradient(ellipse 40% 50% at 60% 0%,rgba(122,22,48,.38),transparent 70%),#000}
 #login.on{display:flex}
-#lf{background:var(--bg);color:var(--ink);border-radius:18px;padding:28px;width:min(420px,100%);display:grid;gap:12px;justify-items:start}
+#lf{background:radial-gradient(ellipse 260px 120px at 50% 0%,rgba(240,160,112,.16),transparent 75%),rgba(20,18,24,.92);color:#f1eff3;border:1px solid rgba(255,255,255,.08);border-top:3px solid #e08a4f;border-radius:18px;padding:28px;width:min(420px,100%);display:grid;gap:12px;justify-items:start;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#lf .llogo{justify-self:center;width:min(300px,78%);height:auto;margin:0 0 -2px}
+#lf .lsub{justify-self:center;font-size:14px;letter-spacing:.02em;color:#e8b48e!important;margin:0 0 6px}
+#lf h2{color:#fff}#lf p{color:#b3afb8}#lf input{background:#141317!important;color:#f1eff3!important;border-color:#2c2b31!important}#lf .rem{color:#b3afb8}#lf #lb{width:100%;min-height:48px;font-size:16px}
 #lf .lc{justify-self:center}
 #lf h2{font-size:30px}
 #lf p{margin:0;color:var(--mute)}
@@ -286,7 +290,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
 </style>
 <div id="login" class="on">
   <form id="lf" method="post" action="#">
-    <div class="lc"><img class="logo" src="logo-bilapka.jpg" alt="BilApka – Rocznik św. Józefa Bilczewskiego" width="900" height="406"></div>
+    <img class="llogo" src="logo-pasek.webp" alt="BilApka – Rocznik św. Józefa Bilczewskiego" width="900" height="309">
+    <p class="lsub">Rocznik św. Józefa Bilczewskiego</p>
     <h2>Zaloguj się</h2>
     <p>Wpisz hasło rocznika. Osoby, które dodają wpisy, wpisują hasło edytorów.</p>
     <input type="text" name="username" value="BilAppka" autocomplete="username" readonly hidden>
