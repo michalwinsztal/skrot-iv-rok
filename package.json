@@ -1,0 +1,10 @@
+{
+  "name": "bilapka",
+  "private": true,
+  "type": "module",
+  "description": "BilApka – zależności tylko dla funkcji Netlify (powiadomienia). Strona nie ma kroku budowania.",
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0",
+    "web-push": "^3.6.7"
+  }
+}
