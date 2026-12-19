@@ -61,7 +61,24 @@ export async function sendAll(message) {
       else { failed++; console.log('push', e.statusCode || e.message); }
     }
   }));
-  return { sent, removed, failed };
+  const ntfy = await ntfySend(message);
+  return { sent, removed, failed, ntfy };
+}
+
+// Kanał dla telefonów bez usług Google (np. Huawei): aplikacja ntfy.
+// Nazwa kanału tylko w zmiennej NTFY_TOPIC w Netlify (długa, losowa – działa jak hasło).
+export async function ntfySend(m) {
+  const topic = env('NTFY_TOPIC');
+  if (!topic) return false;
+  const site = env('URL') || 'https://bilapka.netlify.app';
+  try {
+    const r = await fetch('https://ntfy.sh/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, title: m.title || 'BilApka', message: m.body || ' ', click: new URL(m.url || '/', site).href, tags: ['bell'] })
+    });
+    return r.ok;
+  } catch (e) { console.log('ntfy', e.message); return false; }
 }
 
 export const json = (body, status = 200) => new Response(JSON.stringify(body), {

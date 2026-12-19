@@ -58,6 +58,14 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+.al{display:block;width:max-content;margin-top:7px;padding:4px 7px;border-radius:5px;font:800 12px/1.1 var(--fh);letter-spacing:.03em;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.al-e{background:#d6263a;color:#fff}
+.al-k{background:#f5b82e;color:#2a1600}
+.al+.al{margin-top:4px}
+@media (max-width:640px){.al{font-size:10.5px;letter-spacing:0;padding:4px 5px}}
+.list .wsep{list-style:none;display:flex;align-items:flex-end;padding:18px 0 4px;border-bottom:3px solid light-dark(#b9b4c0,#55505c)}
+.list .wsep span{font:700 11px/1 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.list .wsep+.row{border-top:0}
 #pbar{background:linear-gradient(90deg,#3a2155,#5a2a3e 55%,#7a3f22);border-bottom:1px solid rgba(255,255,255,.12)}
 #pbar[hidden]{display:none}
 .pbi{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
@@ -332,12 +340,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
   </div>
 </div>
 <style>
-#login{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;color-scheme:dark;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(0,0,0,.72),rgba(0,0,0,.35) 75%,rgba(0,0,0,.2)),radial-gradient(ellipse 40% 55% at 5% 20%,rgba(75,42,107,.5),transparent 70%),radial-gradient(ellipse 38% 50% at 95% 75%,rgba(165,82,45,.4),transparent 70%),radial-gradient(ellipse 40% 50% at 60% 0%,rgba(122,22,48,.35),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23151318'/%3E%3Crect x='0.9' y='0.6' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.90'/%3E%3Crect x='1.3' y='12.2' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.51'/%3E%3Crect x='0.7' y='24.8' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.82'/%3E%3Crect x='1.2' y='36.3' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.69'/%3E%3Crect x='1.2' y='48.3' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.77'/%3E%3Crect x='0.8' y='60.7' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.87'/%3E%3Crect x='0.6' y='72.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.96'/%3E%3Crect x='1.1' y='84.4' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.88'/%3E%3Crect x='0.2' y='97.3' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.81'/%3E%3Crect x='0.3' y='109.2' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.99'/%3E%3Crect x='12.2' y='1.3' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.98'/%3E%3Crect x='12.3' y='13.2' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.64'/%3E%3Crect x='13.3' y='24.2' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.94'/%3E%3Crect x='12.9' y='36.6' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.97'/%3E%3Crect x='13.0' y='48.5' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.65'/%3E%3Crect x='12.6' y='60.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.97'/%3E%3Crect x='12.5' y='73.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.65'/%3E%3Crect x='12.9' y='84.6' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.80'/%3E%3Crect x='13.0' y='96.5' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.65'/%3E%3Crect x='13.1' y='108.4' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.85'/%3E%3Crect x='24.4' y='1.1' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.85'/%3E%3Crect x='24.2' y='13.3' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.97'/%3E%3Crect x='24.6' y='24.9' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.51'/%3E%3Crect x='25.1' y='36.4' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.69'/%3E%3Crect x='25.2' y='48.3' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.52'/%3E%3Crect x='24.4' y='61.1' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.56'/%3E%3Crect x='24.4' y='73.1' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.67'/%3E%3Crect x='24.6' y='84.9' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.63'/%3E%3Crect x='24.7' y='96.8' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.87'/%3E%3Crect x='25.1' y='108.4' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.52'/%3E%3Crect x='37.3' y='0.2' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.60'/%3E%3Crect x='36.8' y='12.7' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.96'/%3E%3Crect x='36.6' y='24.9' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.55'/%3E%3Crect x='37.0' y='36.5' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.59'/%3E%3Crect x='36.2' y='49.3' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.86'/%3E%3Crect x='36.5' y='61.0' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.58'/%3E%3Crect x='36.2' y='73.3' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.77'/%3E%3Crect x='36.6' y='84.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.87'/%3E%3Crect x='36.6' y='96.9' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.73'/%3E%3Crect x='36.7' y='108.8' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.99'/%3E%3Crect x='48.9' y='0.6' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.67'/%3E%3Crect x='48.4' y='13.1' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.97'/%3E%3Crect x='48.9' y='24.6' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.55'/%3E%3Crect x='48.7' y='36.8' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.53'/%3E%3Crect x='48.7' y='48.8' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.73'/%3E%3Crect x='49.3' y='60.2' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.99'/%3E%3Crect x='48.7' y='72.8' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.84'/%3E%3Crect x='48.5' y='85.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.65'/%3E%3Crect x='48.6' y='96.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.56'/%3E%3Crect x='49.1' y='108.4' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.98'/%3E%3Crect x='60.9' y='0.6' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.93'/%3E%3Crect x='60.4' y='13.1' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.64'/%3E%3Crect x='61.1' y='24.4' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.68'/%3E%3Crect x='61.1' y='36.4' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.85'/%3E%3Crect x='60.9' y='48.6' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.68'/%3E%3Crect x='61.0' y='60.5' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.92'/%3E%3Crect x='60.5' y='73.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.98'/%3E%3Crect x='60.6' y='84.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.79'/%3E%3Crect x='60.2' y='97.3' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.89'/%3E%3Crect x='60.5' y='109.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.73'/%3E%3Crect x='73.1' y='0.4' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.67'/%3E%3Crect x='72.9' y='12.6' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.68'/%3E%3Crect x='73.2' y='24.3' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.99'/%3E%3Crect x='73.3' y='36.2' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.57'/%3E%3Crect x='73.3' y='48.2' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.92'/%3E%3Crect x='73.3' y='60.2' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.64'/%3E%3Crect x='72.2' y='73.3' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.59'/%3E%3Crect x='73.1' y='84.4' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.76'/%3E%3Crect x='73.3' y='96.2' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.81'/%3E%3Crect x='73.1' y='108.4' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.86'/%3E%3Crect x='84.2' y='1.3' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.79'/%3E%3Crect x='84.9' y='12.6' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.61'/%3E%3Crect x='85.0' y='24.5' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.99'/%3E%3Crect x='85.3' y='36.2' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.53'/%3E%3Crect x='84.3' y='49.2' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.98'/%3E%3Crect x='84.7' y='60.8' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.52'/%3E%3Crect x='84.7' y='72.8' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.83'/%3E%3Crect x='84.2' y='85.3' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.62'/%3E%3Crect x='85.2' y='96.3' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.68'/%3E%3Crect x='85.3' y='108.2' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.93'/%3E%3Crect x='97.0' y='0.5' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.69'/%3E%3Crect x='96.2' y='13.3' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.65'/%3E%3Crect x='96.5' y='25.0' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.67'/%3E%3Crect x='96.8' y='36.7' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.91'/%3E%3Crect x='96.7' y='48.8' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.82'/%3E%3Crect x='96.6' y='60.9' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.58'/%3E%3Crect x='96.6' y='72.9' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.98'/%3E%3Crect x='97.3' y='84.2' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.55'/%3E%3Crect x='97.1' y='96.4' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.69'/%3E%3Crect x='96.5' y='109.0' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.77'/%3E%3Crect x='108.5' y='1.0' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.69'/%3E%3Crect x='108.7' y='12.8' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.75'/%3E%3Crect x='108.7' y='24.8' width='10.5' height='10.5' rx='1' fill='%234a1f3d' fill-opacity='0.69'/%3E%3Crect x='109.2' y='36.3' width='10.5' height='10.5' rx='1' fill='%2334353c' fill-opacity='0.80'/%3E%3Crect x='108.5' y='49.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.75'/%3E%3Crect x='108.6' y='60.9' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.97'/%3E%3Crect x='108.5' y='73.0' width='10.5' height='10.5' rx='1' fill='%232e1a40' fill-opacity='0.57'/%3E%3Crect x='108.2' y='85.3' width='10.5' height='10.5' rx='1' fill='%236e1a30' fill-opacity='0.98'/%3E%3Crect x='108.4' y='97.1' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.89'/%3E%3Crect x='109.1' y='108.4' width='10.5' height='10.5' rx='1' fill='%2326272d' fill-opacity='0.74'/%3E%3C/svg%3E") 0 0/120px 120px}
+#login{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;color-scheme:dark;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(0,0,0,.6),rgba(0,0,0,.2) 75%,transparent),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70' viewBox='0 0 90 70'%3E%3Cpolygon points='20.0%2C13.0 21.2%2C16.3 24.8%2C16.5 22.0%2C18.6 22.9%2C22.0 20.0%2C20.1 17.1%2C22.0 18.0%2C18.6 15.2%2C16.5 18.8%2C16.3' fill='%23f0a070' fill-opacity='0.5'/%3E%3Cpolygon points='64.0%2C42.0 65.0%2C44.6 67.8%2C44.8 65.6%2C46.5 66.4%2C49.2 64.0%2C47.7 61.6%2C49.2 62.4%2C46.5 60.2%2C44.8 63.0%2C44.6' fill='%23f0a070' fill-opacity='0.5'/%3E%3Cpolygon points='40.0%2C57.0 40.7%2C59.0 42.9%2C59.1 41.2%2C60.4 41.8%2C62.4 40.0%2C61.3 38.2%2C62.4 38.8%2C60.4 37.1%2C59.1 39.3%2C59.0' fill='%23f0a070' fill-opacity='0.5'/%3E%3Cpolygon points='80.0%2C7.5 80.6%2C9.2 82.4%2C9.2 81.0%2C10.3 81.5%2C12.0 80.0%2C11.1 78.5%2C12.0 79.0%2C10.3 77.6%2C9.2 79.4%2C9.2' fill='%23f0a070' fill-opacity='0.5'/%3E%3C/svg%3E") 0 0/90px 70px,radial-gradient(ellipse 30% 130% at 12% 30%,rgba(75,42,107,0.56),transparent 70%),radial-gradient(ellipse 28% 120% at 88% 70%,rgba(165,82,45,0.52),transparent 70%),radial-gradient(ellipse 30% 120% at 70% 0%,rgba(122,22,48,0.48),transparent 70%),#1f1b26}
 #login.on{display:flex}
 #lf{background:radial-gradient(ellipse 260px 120px at 50% 0%,rgba(240,160,112,.16),transparent 75%),rgba(20,18,24,.92);color:#f1eff3;border:1px solid rgba(255,255,255,.08);border-top:3px solid #e08a4f;border-radius:18px;padding:28px;width:min(420px,100%);display:grid;gap:12px;justify-items:start;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 #lf .llogo{justify-self:center;width:min(300px,78%);height:auto;margin:0 0 -2px}
 #lf .lsub{justify-self:center;font-size:14px;letter-spacing:.02em;color:#e8b48e!important;margin:0 0 6px}
-#lf h2{color:#fff}#lf p{color:#b3afb8}#lf input{background:#141317!important;color:#f1eff3!important;border-color:#2c2b31!important}
+#lf h2{color:#fff;justify-self:center;text-align:center}#lf p{color:#b3afb8}#lf input{background:#141317!important;color:#f1eff3!important;border-color:#2c2b31!important}
 #lf #lp{border:2px solid #e08a4f!important;box-shadow:0 0 0 4px rgba(224,138,79,.22);outline:none;font-size:16px;padding:0 14px}
 #lf #lp:focus{box-shadow:0 0 0 4px rgba(224,138,79,.38)}
 #lf #lp::placeholder{color:#8f8a96;opacity:1}#lf .rem{color:#b3afb8}#lf #lb{width:100%;min-height:48px;font-size:16px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:0 18px}
@@ -387,6 +395,12 @@ function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date
 function fmt(s){const d=pd(s);return d?d.getDate()+'.'+R[d.getMonth()]:''}
 function wd(s){const d=pd(s);return d?WD[d.getDay()]:''}
 function dd(s){const d=pd(s);return d?Math.round((d-today())/864e5):null}
+// Termin „mija” o 15:00 w swoim (ostatnim) dniu – wtedy trafia do „Pokaż minione”. Nic nie jest usuwane.
+function gone(s){const n=dd(s);return n!==null&&(n<0||(n===0&&new Date().getHours()>=15))}
+function wkStart(s){const d=pd(s);if(!d)return null;const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m}
+const RZ=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function wkLabel(m){const e=new Date(m);e.setDate(m.getDate()+6);return 'Tydzień '+m.getDate()+(m.getMonth()!==e.getMonth()?'.'+RZ[m.getMonth()]:'')+'–'+e.getDate()+'.'+RZ[e.getMonth()]}
+function alerts(it){const t=(it.przedmiot||'')+' '+(it.opis||'');return (/egzamin/i.test(t)?'<span class="al al-e">EGZAMIN</span>':'')+(/kolokw/i.test(t)?'<span class="al al-k">KOLOKWIUM</span>':'')}
 function when(n){return n===0?'dziś':n===1?'jutro':n>1?'za '+n+' dni':''}
 const cmp=(a,b)=>(a||'').localeCompare(b||'','pl');
 function kind(u){return /\/folders\//.test(u)?'Folder':/\/document\//.test(u)?'Dokument':/\/spreadsheets\//.test(u)?'Arkusz':/\/presentation\//.test(u)?'Prezentacja':/forms\.gle|\/forms\//.test(u)?'Formularz':/\/file\/|open\?id=/.test(u)?'Plik':'Link'}
@@ -425,10 +439,10 @@ const RODZ={E:'EGZAMIN',Z:'ZALICZENIE',ZO:'ZALICZENIE NA OCENĘ'};
 const rc=it=>` style="--c:${colorOf(subjOf(it))}"`;
 const ROW={
   nowe:it=>`<li class="row"${rc(it)}><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=e!==null&&e<0,now=n!==null&&n<=0&&e>=0;
-    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small></span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
+  kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=gone(it.do||it.data),now=!past&&n!==null&&n<=0&&e>=0;
+    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small>${alerts(it)}</span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
   prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  egz:it=>`<li class="row ek${it.data&&dd(it.data)<0?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
+  egz:it=>`<li class="row ek${it.data&&gone(it.data)?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));const q=qlKind(it.nazwa,l&&l.u);const ic=`<span class="qi" style="--kc:${QLC[q]}"><svg viewBox="0 0 24 24" aria-hidden="true">${QLI[q]}</svg></span>`;return `<div class="tile ql">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></a>`:`<span class="qn">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></span>`}${ed(it)}</div>`}
 };
 const SORT={
@@ -438,7 +452,8 @@ const SORT={
   egz:(a,b)=>(a.data?0:1)-(b.data?0:1)||cmp(a.data,b.data)||(a.kol??999)-(b.kol??999)||cmp(a.przedmiot,b.przedmiot),
   linki:(a,b)=>(a.kol||0)-(b.kol||0)||cmp(a.nazwa,b.nazwa)
 };
-const list=(t,arr,empty)=>arr.length?(t==='linki'?`<div class="tiles">${arr.map(ROW.linki).join('')}</div>`:`<ul class="list">${arr.map(ROW[t]).join('')}</ul>`):`<p class="empty">${empty||'Jeszcze nic tu nie ma.'}</p>`;
+const kalRows=arr=>{let prev=null;return arr.map(it=>{const w=wkStart(it.data),k=w?+w:null;const sep=prev!==null&&k!==null&&k!==prev?`<li class="wsep" aria-hidden="true"><span>${wkLabel(w)}</span></li>`:'';if(k!==null)prev=k;return sep+ROW.kal(it)}).join('')};
+const list=(t,arr,empty)=>arr.length?(t==='linki'?`<div class="tiles">${arr.map(ROW.linki).join('')}</div>`:`<ul class="list">${t==='kal'?kalRows(arr):arr.map(ROW[t]).join('')}</ul>`):`<p class="empty">${empty||'Jeszcze nic tu nie ma.'}</p>`;
 const head=t=>`<div class="sh"><h2>${S[t].t}</h2>${role==='editor'?`<button class="pri" data-add="${t}">+ ${S[t].add}</button>`:''}</div>`;
 
 const PRZ0=['Aretologia teologiczno-moralna','Corpus Paulinum i pozostałe listy NT','Dydaktyka i metodyka katechetyczna','Katechetyka materialna','Katolicka nauka społeczna','Księgi prorockie ST','Misjologia','Obrzędy pogrzebu i dobór pieśni','Prawo kanoniczne o ustroju Kościoła','Sakramentologia','Teologia sakramentu święceń','INNE'];
@@ -480,14 +495,14 @@ function render(){
   const v=$('#view'),c=cur();
   if(!loaded){v.innerHTML=`<p class="empty">${esc(st.textContent)}</p>`;return}
   if(c==='skrot'){
-    const up=of('kal').filter(i=>(dd(i.do||i.data)??-1)>=0).sort(SORT.kal).slice(0,6);
+    const up=of('kal').filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)).sort(SORT.kal).slice(0,6);
     const nw=of('nowe').sort(SORT.nowe).slice(0,6);
     v.innerHTML=`<div class="cols"><section><h3>Najbliższe terminy <a href="#kalendarium">całe kalendarium</a></h3>${list('kal',up,'Brak nadchodzących terminów.')}</section><section><h3>Ostatnio przesłane <a href="#materialy">wszystkie</a></h3>${list('nowe',nw,'Nie dodano jeszcze materiałów.')}</section></div><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przedmioty</h3>${subjTiles()}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przydatne linki</h3>${list('linki',of('linki').sort(SORT.linki),'Brak linków.')}</section>`;
     return;
   }
   if(c.startsWith('p-')){
     const n=subjects().find(x=>slug(x)===c),ed=role==='editor';
-    const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>(dd(i.do||i.data)??-1)>=0),past=kal.filter(i=>(dd(i.do||i.data)??-1)<0);
+    const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)),past=kal.filter(i=>!pd(i.do||i.data)||gone(i.do||i.data));
     const sec=(t,title,arr,empty)=>`<section class="ps"><div class="sh"><h3>${title}</h3>${ed?`<button data-add="${t}" data-subj="${esc(n)}">+ Dodaj</button>`:''}</div>${list(t,arr,empty)}</section>`;
     v.style.setProperty('--c',colorOf(n));v.innerHTML=`<a class="back" href="#skrot">← Strona główna</a><div class="sh ph"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold k-folder" href="${esc(folderOf(n))}" target="_blank" rel="noopener">${kIcon('Folder')}<span>Folder przedmiotu na Dysku</span></a>`:''}</div>`+
       (n==='INNE'?'<p class="note" style="margin:-6px 0 14px">Wpisy, które nie należą do żadnego przedmiotu z listy: praktyki, admissio, wydarzenia rocznika itp.</p>':'')+
@@ -508,12 +523,12 @@ function render(){
   }
   if(t==='kal'){
     tools=`<div class="tools"><label><input type="checkbox" id="fp"${state.p?' checked':''}> Pokaż minione</label></div>`;
-    if(!state.p)arr=arr.filter(i=>(dd(i.do||i.data)??0)>=0);
+    if(!state.p)arr=arr.filter(i=>!gone(i.do||i.data));
   }
   if(t==='egz'){
-    const np=arr.filter(i=>i.data&&(dd(i.data)??0)<0).length;
+    const np=arr.filter(i=>i.data&&gone(i.data)).length;
     if(np)tools=`<div class="tools"><label><input type="checkbox" id="fpe"${state.pe?' checked':''}> Pokaż minione egzaminy (${np})</label></div>`;
-    if(!state.pe)arr=arr.filter(i=>!i.data||(dd(i.data)??0)>=0);
+    if(!state.pe)arr=arr.filter(i=>!i.data||!gone(i.data));
   }
   v.innerHTML=head(t)+tools+`<div id="lst">${list(t,arr)}</div>`;
 }
@@ -632,7 +647,7 @@ const SK={
 };
 const SEAS=['jesien','zima','wiosna','lato'];
 function season(){const d=new Date(),v=(d.getMonth()+1)*100+d.getDate();return v>=1222||v<321?'zima':v<621?'wiosna':v<923?'lato':'jesien'}
-let pref={skin:'mz',mode:'dark',anim:true};
+let pref={skin:'g15',mode:'dark',anim:true};
 try{Object.assign(pref,JSON.parse(localStorage.getItem('skrot-wyglad')||'{}'))}catch(e){}
 
 const fx=(()=>{
@@ -668,7 +683,7 @@ const fx=(()=>{
 })();
 
 function applyLook(){
-  const s=pref.skin==='pora'?season():(SK[pref.skin]?pref.skin:'mz'),k=SK[s],st=document.documentElement.style;
+  const s=pref.skin==='pora'?season():(SK[pref.skin]?pref.skin:'g15'),k=SK[s],st=document.documentElement.style;
   document.documentElement.dataset.skin=s;
   st.setProperty('--b',k[1]);st.setProperty('--bd',k[2]);st.setProperty('--a',k[3]);
   document.documentElement.dataset.mode=pref.mode;
@@ -742,9 +757,14 @@ function shut(){xp.classList.remove('on')}
 function seen(){try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}}
 function fresh(){const s=seen();return s?items.filter(i=>(i.typ==='nowe'||i.typ==='kal')&&(i.zmieniono||0)>s):[]}
 function groups(arr,ts){return ts.map(t=>{const a=arr.filter(i=>i.typ===t).sort(SORT[t]);return a.length?`<h3>${S[t].t}</h3>`+list(t,a):''}).join('')}
+function appBadge(n){
+  try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}
+  const t=document.title.replace(/^\(\d+\+?\) /,'');document.title=(n?'('+(n>9?'9+':n)+') ':'')+t;
+  try{caches.open('bilapka-licznik').then(c=>c.put('/n',new Response(String(n)))).catch(()=>{})}catch(e){}
+}
 function bar(){
   if(!seen()){try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}}
-  const n=fresh().length,nb=$('#nb');nb.hidden=!n;nb.textContent=n>9?'9+':String(n);$('#news').setAttribute('aria-label',n?'Nowości: '+n:'Nowości');
+  const n=fresh().length,nb=$('#nb');nb.hidden=!n;nb.textContent=n>9?'9+':String(n);appBadge(n);$('#news').setAttribute('aria-label',n?'Nowości: '+n:'Nowości');
   const ed=role==='editor';$('#addq').hidden=!ed;$('#m-add').hidden=!ed;
   const f=/^https:\/\//.test(cfg.folder||'')?cfg.folder:'';$('#drive').hidden=!f;if(f)$('#drive').href=f;
 }
@@ -813,7 +833,9 @@ async function pushOn(){
     krok='zapis';const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',p:pass,sub:sub.toJSON()})});
     if(!r.ok)throw new Error('kod '+r.status);
     toast('Powiadomienia włączone ✓ Dostaniesz znać o nowych plikach i terminach.');
-  }catch(e){console.log('powiadomienia',krok,e);toast(`Nie udało się włączyć powiadomień (krok: ${krok}${e&&e.message?', '+String(e.message).slice(0,60):''}). Napisz to Michałowi.`)}
+  }catch(e){console.log('powiadomienia',krok,e);
+    if(krok==='subskrypcja'&&/push service|AbortError|not available/i.test((e&&e.name||'')+' '+(e&&e.message||''))){try{localStorage.setItem(NOG,'1')}catch(_){}pushMenu();return ntfySheet()}
+    toast(`Nie udało się włączyć powiadomień (krok: ${krok}${e&&e.message?', '+String(e.message).slice(0,60):''}). Napisz to Michałowi.`)}
   pushMenu();
 }
 async function pushOff(){
@@ -847,6 +869,19 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   if(k===foldSent||k===prev||k==='{}')return;foldSent=k;
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let polowa=(()=>{const d=new Date();return d.toDateString()+(d.getHours()>=15)})();setInterval(()=>{const d=new Date(),k=d.toDateString()+(d.getHours()>=15);if(polowa&&k!==polowa&&loaded)render();polowa=k},60000);
+/* telefony bez usług Google (np. Huawei): powiadomienia przez aplikację ntfy */
+const NOG='skrot-bez-google',NTF='skrot-ntfy';
+async function ntfySheet(){
+  let topic=null;try{const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ntfy',p:pass})});topic=(await r.json()).topic||null}catch(e){}
+  const link=topic?`ntfy://ntfy.sh/${encodeURIComponent(topic)}?display=BilApka`:'';
+  sheet(`<div class="wel"><h2>Powiadomienia na telefonie bez Google</h2><p class="hint">Ten telefon (np. Huawei) nie ma usług Google, przez które przeglądarki dostarczają powiadomienia. Zamiast tego użyjemy darmowej aplikacji <b>ntfy</b> – działa bez Google.</p>
+  <div class="wstep"><span class="wn">1</span><div><h3>Pobierz aplikację ntfy</h3><p>Otwórz stronę ntfy w F-Droid, przewiń do wersji i stuknij <b>„Pobierz APK”</b>, potem zainstaluj plik (telefon zapyta o zgodę na instalację z tego źródła – zezwól).</p><a class="pri iabb" href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">Otwórz ntfy w F-Droid</a></div></div>
+  <div class="wstep"><span class="wn">2</span><div><h3>Dodaj kanał BilApki</h3>${topic?`<p>Po instalacji stuknij przycisk – ntfy otworzy się i zapisze kanał rocznika.</p><a class="pri iabb" href="${link}">Dodaj kanał BilApki</a>`:`<p>Kanał rocznika nie jest jeszcze włączony. Daj znać Michałowi.</p>`}</div></div>
+  <div class="wstep"><span class="wn">3</span><div><h3>Zezwól ntfy działać w tle</h3><p>W ustawieniach telefonu: <b>Bateria → Uruchamianie aplikacji → ntfy</b> – ustaw ręcznie i włącz wszystkie trzy przełączniki. Inaczej Huawei uśpi ntfy i powiadomienia nie dojdą.</p></div></div>
+  ${topic?`<button class="pri" id="ntfy-ok">Gotowe – mam ntfy</button>`:''}</div>`);
+  $('#ntfy-ok')?.addEventListener('click',()=>{try{localStorage.setItem(NTF,'1')}catch(e){}shut();pbarUpdate();toast('Gotowe. Powiadomienia BilApki przyjdą przez ntfy.')});
+}
 /* pasek z dzwonkiem: jednym przyciskiem włącza powiadomienia */
 const PBX='skrot-pasek-ukryty';
 async function pbarUpdate(){
@@ -856,6 +891,8 @@ async function pbarUpdate(){
   if(Date.now()-x<3*864e5)return hide();
   const t=$('#pb-t'),sm=$('#pb-s'),on=$('#pb-on');on.disabled=false;
   if(isIOS&&!standalone){t.textContent='Powiadomienia na iPhonie';sm.textContent='Najpierw dodaj BilApkę do ekranu początkowego.';on.textContent='Jak?';on.dataset.a='ios';pb.hidden=false;return}
+  let nog=false,nt=false;try{nog=!!localStorage.getItem(NOG);nt=!!localStorage.getItem(NTF)}catch(e){}
+  if(nog){if(nt)return hide();t.textContent='Powiadomienia przez aplikację ntfy';sm.textContent='Ten telefon nie ma usług Google – jest na to sposób.';on.textContent='Jak?';on.dataset.a='ntfy';pb.hidden=false;return}
   if(!pushOK)return hide();
   if(Notification.permission==='denied'){t.textContent='Powiadomienia są zablokowane';sm.textContent='Możesz je odblokować w ustawieniach.';on.textContent='Jak?';on.dataset.a='blok';pb.hidden=false;return}
   const sub=await pushSub().catch(()=>null);
@@ -863,6 +900,7 @@ async function pbarUpdate(){
   t.textContent='Włącz powiadomienia';sm.textContent='Dostaniesz znać o nowych plikach i terminach.';on.textContent='Włącz';on.dataset.a='on';pb.hidden=false;
 }
 $('#pb-on').addEventListener('click',async()=>{const on=$('#pb-on'),a=on.dataset.a;
+  if(a==='ntfy')return ntfySheet();
   if(a==='ios')return sheet(`<h2>Powiadomienia na iPhonie</h2><p class="hint">iPhone pozwala na powiadomienia tylko z aplikacji dodanej do ekranu początkowego.</p><h3>1. Dodaj BilApkę</h3><p>W Safari stuknij <b>Udostępnij</b> <span class="kb">⬆︎</span>, wybierz <b>„Do ekranu początkowego”</b> i <b>Dodaj</b>.</p><h3>2. Otwórz z ikonki</h3><p>Otwórz BilApkę z nowej ikonki na ekranie. U góry zobaczysz dzwonek – stuknij <b>Włącz</b>.</p>`);
   if(a==='blok')return sheet(`<h2>Odblokuj powiadomienia</h2><p class="hint">Wcześniej wybrano „Nie zezwalaj”.</p><h3>Telefon z Androidem</h3><p>Przytrzymaj ikonkę BilApki → <b>Informacje o aplikacji</b> → <b>Powiadomienia</b> → włącz. W przeglądarce: kłódka obok adresu → <b>Uprawnienia</b> → <b>Powiadomienia</b>.</p><h3>iPhone</h3><p><b>Ustawienia</b> → <b>Powiadomienia</b> → <b>BilApka</b> → <b>Pozwalaj na powiadomienia</b>.</p><h3>Komputer</h3><p>Kliknij ikonkę obok adresu strony → <b>Powiadomienia</b> → <b>Zezwalaj</b>, potem odśwież stronę.</p>`);
   on.disabled=true;on.textContent='Włączam…';await pushOn();pbarUpdate();
