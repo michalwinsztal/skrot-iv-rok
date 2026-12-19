@@ -58,6 +58,17 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+.wel{display:grid;gap:12px}
+.wel>img{width:min(240px,70%);height:auto;justify-self:center;margin:4px 0 2px}
+.wel>h2{text-align:center;margin:0}.wel>.hint{text-align:center}
+.wstep{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.wstep h3{margin:2px 0 6px;font-size:17px}
+.wstep p{margin:0 0 10px;line-height:1.45}.wstep p:last-child{margin-bottom:0}
+.wstep .pri{min-height:44px;padding:0 18px}
+.wn{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,#e08a4f 18%,transparent);color:#e08a4f}
+.wn svg,.wok svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wok{display:flex;align-items:center;gap:8px;color:light-dark(#178a52,#2fbf77);font-weight:600}.wok svg{width:18px;height:18px}
+.kb{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:6px;font-size:.9em}
 #xb p{margin:0}
 #gq{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
 #xb .addc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
@@ -120,6 +131,7 @@ nav a{position:relative}
   <button id="m-add" class="narrow" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Dodaj wpis</button>
   <button id="m-mode" class="narrow" role="menuitem"><span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><span id="m-mode-t">Włącz tryb ciemny</span></button>
   <a id="drive" role="menuitem" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Folder rocznika na Dysku</a>
+  <button id="m-push" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="m-push-t">Włącz powiadomienia</span></button>
   <button id="inst" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Zainstaluj aplikację</button>
   <button id="cfg" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Ustawienia rocznika</button>
   <button id="out" role="menuitem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Wyloguj</button>
@@ -193,6 +205,7 @@ details.ps summary{cursor:pointer;font-weight:600;color:var(--mute);padding:8px 
 #ov{position:fixed;inset:0;background:rgba(10,4,8,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
 #ov.on{display:flex}
 #fm{background:var(--bg);color:var(--ink);border-radius:16px;width:min(560px,100%);padding:24px;display:grid;gap:12px}
+#fm .chk{display:flex;flex-direction:row;align-items:center;color:var(--ink);font-size:15px;gap:10px;font-weight:600;margin:4px 0 0;cursor:pointer}#fm .chk input{width:20px;height:20px;accent-color:var(--b)}
 #fm h2{font-size:26px}
 #fm label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
 #fm input,#fm select,#fm textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
@@ -381,7 +394,7 @@ function renderHead(){
   document.title='BilAppka – '+(cfg.nazwa||'rocznik');
   $('#subj').innerHTML=[...new Set([...subjects().filter(x=>x!=='INNE'),...items.map(i=>i.przedmiot).filter(Boolean).sort(cmp)])].map(s=>`<option value="${esc(s)}">`).join('');
   $('#ex').hidden=!items.some(i=>i.przyklad);
-  bar();
+  bar();pushMenu();pushFolders();welcomeOnce();
 }
 
 const subjTiles=()=>(setTimeout(driveCounts),'')+`<div class="subjs">${subjects().map(n=>{
@@ -439,7 +452,7 @@ function open(t,it,subj){
     if(ty==='area')return `<label>${lab}<textarea name="${k}">${esc(v)}</textarea></label>`;
     if(ty.startsWith('sel:'))return `<label>${lab}<select name="${k}">${ty.slice(4).split('|').map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
     return `<label>${lab}<input name="${k}" type="${ty==='date'?'date':'text'}"${ty==='subj'?' list="subj"':''} value="${esc(v)}" autocomplete="off"></label>`;
-  }).join('')+`<p id="ferr"></p><div class="act"><button type="submit" class="pri" id="save">Zapisz</button><button type="button" id="cancel">Anuluj</button>${it&&t!=='cfg'?'<button type="button" id="del">Usuń</button>':''}</div>`;
+  }).join('')+(t!=='cfg'?`<label class="chk"><input type="checkbox" name="powiadom" checked> Wyślij powiadomienie</label>`:'')+`<p id="ferr"></p><div class="act"><button type="submit" class="pri" id="save">Zapisz</button><button type="button" id="cancel">Anuluj</button>${it&&t!=='cfg'?'<button type="button" id="del">Usuń</button>':''}</div>`;
   ov.classList.add('on');setTimeout(()=>fm.querySelector('input,textarea')?.focus(),30);
 }
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -468,7 +481,8 @@ fm.addEventListener('submit',async e=>{
       const doc=Object.assign({},data,{typ:t,zmieniono:Date.now()});if(old&&old.kol!=null)doc.kol=old.kol;
       await rpc('put_item',{item_id:id,item_doc:doc})}
     await load();
-    const added=!form.id&&t!=='cfg';close();render();toast(added?'Dodano. Widzą to już wszyscy.':'Zapisano.');
+    const added=!form.id&&t!=='cfg',notif=t!=='cfg'&&fm.elements.powiadom&&fm.elements.powiadom.checked;close();render();toast(added?'Dodano. Widzą to już wszyscy.':'Zapisano.');
+    if(notif)pushSend(t,data,!added);
   }catch(err){$('#ferr').textContent=err&&err.message==='short'?'Hasło musi mieć co najmniej 6 znaków.':'Nie udało się zapisać. Sprawdź internet albo czy hasło edytora nie zostało zmienione.';$('#save').disabled=false}
 });
 fm.addEventListener('click',async e=>{
@@ -685,6 +699,111 @@ $('#inst').addEventListener('click',()=>{
   sheet(`<h2>Zainstaluj BilApkę</h2><p class="hint">BilApka może działać jak zwykła aplikacja, z własną ikonką na ekranie.</p><h3>iPhone (Safari)</h3><p>Stuknij przycisk Udostępnij, a potem „Do ekranu początkowego”.</p><h3>Android (Chrome)</h3><p>Stuknij menu ⋮, a potem „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.</p><h3>Komputer (Chrome, Edge)</h3><p>Kliknij ikonkę instalacji po prawej stronie paska adresu.</p>`);
 });
 
+/* powiadomienia */
+const PUSH_FN='/.netlify/functions/notify';
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pushSub(){if(!pushOK)return null;const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null}
+async function pushMenu(){
+  const b=$('#m-push'),tx=$('#m-push-t');if(!b)return;
+  if(!role){b.hidden=true;return}
+  if(isIOS&&!standalone){b.hidden=false;tx.textContent='Powiadomienia – jak włączyć';b.dataset.s='ios';return}
+  if(!pushOK){b.hidden=true;return}
+  b.hidden=false;const sub=await pushSub().catch(()=>null);
+  if(sub&&Notification.permission==='granted'){tx.textContent='Wyłącz powiadomienia';b.dataset.s='on'}
+  else if(Notification.permission==='denied'){tx.textContent='Powiadomienia zablokowane';b.dataset.s='blocked'}
+  else{tx.textContent='Włącz powiadomienia';b.dataset.s='off'}
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushOn(){
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast(perm==='denied'?'Powiadomienia są zablokowane w przeglądarce.':'Nie włączono powiadomień.');return pushMenu()}
+  try{
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    const k=await (await fetch(PUSH_FN)).json();if(!k.key)throw new Error('brak klucza');
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
+    const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',p:pass,sub:sub.toJSON()})});
+    if(!r.ok)throw new Error('zapis '+r.status);
+    toast('Powiadomienia włączone. Dostaniesz znać o nowych wpisach.');
+  }catch(e){console.log(e);toast('Nie udało się włączyć powiadomień. Spróbuj później.')}
+  pushMenu();
+}
+async function pushOff(){
+  try{const sub=await pushSub();if(sub){await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unsubscribe',sub:{endpoint:sub.endpoint}})}).catch(()=>{});await sub.unsubscribe()}
+    toast('Powiadomienia wyłączone.')}catch(e){toast('Nie udało się wyłączyć powiadomień.')}
+  pushMenu();
+}
+$('#m-push').addEventListener('click',()=>{const st=$('#m-push').dataset.s;
+  if(st==='ios')return sheet(`<h2>Powiadomienia na iPhonie</h2><p class="hint">Na iPhonie powiadomienia działają tylko wtedy, gdy BilApka jest dodana do ekranu początkowego (iOS 16.4 lub nowszy).</p><h3>Jak to zrobić</h3><p>1. Otwórz BilApkę w Safari.</p><p>2. Stuknij przycisk Udostępnij, a potem „Do ekranu początkowego”.</p><p>3. Otwórz BilApkę z ikonki na ekranie, wejdź w menu ⋯ i wybierz „Włącz powiadomienia”.</p>`);
+  if(st==='blocked')return sheet(`<h2>Powiadomienia zablokowane</h2><p class="hint">Wcześniej nie zgodzono się na powiadomienia z BilApki. Żeby je włączyć, zmień to w ustawieniach strony w przeglądarce (ikonka obok adresu → Powiadomienia → Zezwalaj), a potem wróć tutaj.</p>`);
+  if(st==='on')return pushOff();
+  pushOn();
+});
+const PTXT={nowe:'Nowy materiał',kal:'Nowy termin',prace:'Nowa praca semestralna',egz:'Nowy egzamin lub zaliczenie',linki:'Nowy link'};
+const PURL={nowe:'/#materialy',kal:'/#kalendarium',prace:'/#prace',egz:'/#egzaminy',linki:'/#linki'};
+function pushSend(t,d,edit){
+  const first=s=>String(s||'').split('\n')[0].trim();
+  let title=(edit?'Zmiana: ':'')+(edit?(PTXT[t]||'Wpis').replace(/^Now[ya] /,'').replace(/^./,c=>c.toUpperCase()):PTXT[t]||'Nowy wpis');
+  let body='';
+  if(t==='kal')body=[d.data?fmt(d.data):'',[d.przedmiot,first(d.opis)].filter(Boolean).join(', ')].filter(Boolean).join(' – ');
+  else if(t==='linki')body=d.nazwa||'';
+  else if(t==='egz')body=[d.przedmiot,d.rodzaj,d.data?fmt(d.data):''].filter(Boolean).join(' – ');
+  else body=[d.przedmiot,first(d.opis)].filter(Boolean).join(' – ');
+  fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'send',p:pass,title,body,url:PURL[t]||'/'})})
+    .then(r=>r.json()).then(r=>{if(r&&r.ok)toast(r.sent?`Wysłano powiadomienie (${r.sent}).`:'Zapisano. Nikt jeszcze nie włączył powiadomień.');else toast('Zapisano, ale nie udało się wysłać powiadomienia.')})
+    .catch(()=>toast('Zapisano, ale nie udało się wysłać powiadomienia.'));
+}
+let foldSent='';
+function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subjects().map(n=>[n,folderOf(n)]).filter(x=>x[1])),k=JSON.stringify(f);
+  let prev='';try{prev=sessionStorage.getItem('skrot-foldery')||''}catch(e){}
+  if(k===foldSent||k===prev||k==='{}')return;foldSent=k;
+  fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
+/* powitanie po pierwszym zalogowaniu: powiadomienia i instalacja */
+const WEL='skrot-powitanie';let welOpen=false;
+const isAndroid=/Android/i.test(navigator.userAgent);
+const isMacSafari=!isIOS&&/Macintosh/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent);
+const ICB=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
+const ICI=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`;
+const ICOK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+async function welPush(){
+  if(isIOS&&!standalone)return `<p>Na iPhonie powiadomienia działają, gdy BilApka jest dodana do ekranu początkowego. Zrób najpierw krok 1, potem otwórz BilApkę z ikonki – tam pojawi się przycisk „Włącz powiadomienia”.</p>`;
+  if(!pushOK)return `<p>Ta przeglądarka nie obsługuje powiadomień. Otwórz BilApkę w Chrome, Edge albo Safari.</p>`;
+  const sub=await pushSub().catch(()=>null);
+  if(sub&&Notification.permission==='granted')return `<p class="wok">${ICOK} Powiadomienia są włączone.</p>`;
+  if(Notification.permission==='denied')return `<p>Powiadomienia są zablokowane w tej przeglądarce. Odblokujesz je w ustawieniach strony (ikonka obok adresu → Powiadomienia → Zezwalaj).</p>`;
+  return `<p>Dostaniesz znać, gdy pojawi się nowy plik, termin albo zmiana w BilApce.</p><button class="pri" id="w-push">Włącz powiadomienia</button>`;
+}
+function welInst(){
+  if(standalone)return `<p class="wok">${ICOK} BilApka jest zainstalowana.</p>`;
+  if(instEv)return `<p>BilApka będzie miała własną ikonkę i otworzy się jak zwykła aplikacja.</p><button class="pri" id="w-inst">Zainstaluj aplikację</button>`;
+  if(isIOS)return `<p>W Safari stuknij <b>Udostępnij</b> <span class="kb">⬆︎</span>, przewiń w dół i wybierz <b>„Do ekranu początkowego”</b>, a potem <b>Dodaj</b>.</p>`;
+  if(isAndroid)return `<p>W Chrome stuknij menu <b>⋮</b> u góry i wybierz <b>„Zainstaluj aplikację”</b> albo <b>„Dodaj do ekranu głównego”</b>.</p>`;
+  if(isMacSafari)return `<p>W Safari wybierz z menu <b>Plik → „Dodaj do Docka”</b>.</p>`;
+  return `<p>W Chrome lub Edge kliknij ikonkę instalacji <span class="kb">⊕</span> po prawej stronie paska adresu albo w menu <b>⋮</b> wybierz <b>„Zainstaluj…”</b>.</p>`;
+}
+async function welcome(){
+  welOpen=true;
+  const ios=isIOS&&!standalone;
+  const step=(n,ic,t,body)=>`<div class="wstep"><span class="wn">${ic}</span><div><h3>${n}. ${t}</h3>${body}</div></div>`;
+  const push=step(ios?2:1,ICB,'Powiadomienia',await welPush()),inst=step(ios?1:2,ICI,'Aplikacja na telefonie i komputerze',welInst());
+  sheet(`<div class="wel"><img src="logo-pasek.webp" alt="" width="900" height="309"><h2>Witaj w BilApce!</h2><p class="hint">Dwie rzeczy, które warto zrobić od razu – zajmą chwilę.</p>${ios?inst+push:push+inst}<p class="hint">Możesz to zrobić także później: menu <b>⋯</b> → „Włącz powiadomienia” i „Zainstaluj aplikację”.</p></div>`);
+  $('#xok').textContent='Gotowe';
+  $('#w-push')?.addEventListener('click',async e=>{e.target.disabled=true;await pushOn();if(welOpen)welcome()});
+  $('#w-inst')?.addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.then(c=>{instEv=null;if(c.outcome==='accepted')toast('BilApka jest instalowana.');if(welOpen)welcome()})});
+  try{localStorage.setItem(WEL,'1')}catch(e){}
+}
+let welDone=false;
+async function welcomeOnce(){
+  if(welDone||!role)return;welDone=true;
+  let seen=false;try{seen=!!localStorage.getItem(WEL)}catch(e){}
+  if(seen)return;
+  const sub=await pushSub().catch(()=>null);
+  if(standalone&&(!pushOK||(sub&&Notification.permission==='granted')))return;
+  setTimeout(welcome,700);
+}
+addEventListener('beforeinstallprompt',()=>{if(welOpen&&xp.classList.contains('on')&&$('#xb .wel'))setTimeout(welcome,0)});
+new MutationObserver(()=>{if(!xp.classList.contains('on'))welOpen=false}).observe(xp,{attributes:true,attributeFilter:['class']});
 (async()=>{
   try{
     const c=await (await fetch('supabase-config.json',{cache:'no-store'})).json();
