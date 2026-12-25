@@ -21,7 +21,7 @@ async function bump() {
     const r = await c.match('/n');
     const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
     await c.put('/n', new Response(String(n)));
-    if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+    if (self.navigator.setAppBadge) await self.navigator.setAppBadge(); // sama kropka, bez liczby
   } catch (e) {}
 }
 

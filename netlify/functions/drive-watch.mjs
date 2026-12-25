@@ -18,7 +18,9 @@ export default async () => {
     if (typeof before[id] === 'number' && now[id] > before[id]) nowe.push([name, now[id] - before[id]]);
   }
   await s.setJSON('liczby', Object.assign({}, before, now));
-  if (nowe.length && vapidReady()) {
+  // Nowe pliki na Dysku: domyślnie bez wyskakującego powiadomienia (w aplikacji pojawia się czerwona kropka).
+  // Żeby znów wysyłać powiadomienia, ustaw w Netlify zmienną DRIVE_PUSH=1.
+  if (nowe.length && vapidReady() && env('DRIVE_PUSH') === '1') {
     const body = nowe.map(([n, d]) => `${n} (+${d} ${odm(d)})`).join(', ');
     const r = await sendAll({ title: nowe.length === 1 ? `Nowe pliki w folderze: ${nowe[0][0]}` : 'Nowe pliki na Dysku', body, url: '/#skrot' });
     console.log('drive-watch wysłano', JSON.stringify(r));
