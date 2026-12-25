@@ -60,6 +60,25 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+.home{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media (min-width:900px){.home{grid-template-columns:1.1fr 1fr}}
+.hcol,.hall{display:grid;gap:14px;align-content:start}.hall{margin-top:14px}
+.fd{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.fd>summary::-webkit-details-marker{display:none}
+.fd .fi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,#e08a4f 16%,transparent);color:#e08a4f}
+.fd .fi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fd .ft{font:700 18px/1.2 var(--fh)}
+.fd .fb{white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--line);font-size:12.5px;font-weight:700;color:var(--ink)}
+.fd .fm{margin-left:auto;font-size:13px;color:var(--mute)}
+.fd .fc{flex:none;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 8px;transition:transform .2s}
+.fd:not([open]) .fc{transform:rotate(-45deg);margin-bottom:0}
+.fd .fm+.fc{margin-left:8px}.fd .ft+.fc,.fd .fb+.fc{margin-left:auto}
+@media (max-width:640px){.fd .fm{display:none}.fd .ft{font-size:17px}.shr span{display:none}.shr{padding:0 9px}}
+.fd>.fdb{padding:0 14px 14px;border-top:1px solid var(--line)}
+.fd>.fdb>.list,.fd>.fdb>.tiles,.fd>.fdb>.pd:first-child{margin-top:8px}
+.fd .dc{background:none;border:0;padding:8px 0 0}.fd .dc>h4{display:none}
+.fd .pd{padding-top:10px}
 .dzis{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,#e08a4f 16%,var(--card)),var(--card));border:1px solid var(--line);font-size:16px;line-height:1.5}
 .dzis .sep{margin:0 8px;color:var(--mute)}.dzis a{color:inherit}.dzis b{color:var(--ink)}
 .nw{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:5px;background:#e5243b;color:#fff;font:800 11px/1.3 var(--fh);letter-spacing:.05em;vertical-align:2px}
@@ -438,6 +457,12 @@ function fmt(s){const d=pd(s);return d?d.getDate()+'.'+R[d.getMonth()]:''}
 function wd(s){const d=pd(s);return d?WD[d.getDay()]:''}
 function dd(s){const d=pd(s);return d?Math.round((d-today())/864e5):null}
 // Termin „mija” o 15:00 w swoim (ostatnim) dniu – wtedy trafia do „Pokaż minione”. Nic nie jest usuwane.
+// Dzisiejszy wpis z kalendarium kończy się wraz z zajęciami z tego przedmiotu wg planu (bez planu: o 15:00).
+const tmin=x=>{const m=String(x||'').match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):null},nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function slotFor(it){if(it.do||dd(it.data)!==0)return null;const k=nrm(it.przedmiot);if(!k)return null;const dn=DN[today().getDay()];
+  const p=lines(cfg.plan).find(p=>{if(p[0].toLowerCase().replace(/\.$/,'')!==dn)return false;const m=nrm(p[2]);return m===k||m.startsWith(k.slice(0,14))||k.startsWith(m.slice(0,14))});
+  if(!p)return null;const [a,b]=String(p[1]).split(/[–-]/);const st=tmin(a),en=tmin(b);return st!==null&&en!==null?{s:st,e:en,g:String(a).trim()}:null}
+function kalGone(it){const sl=slotFor(it);return sl?nowMin()>=sl.e:gone(it.do||it.data)}
 function egzDone(i){if(i.data&&gone(i.data))return true;return of('egz').some(e=>e.przedmiot===i.przedmiot&&/^E\b/.test(e.rodzaj||'')&&e.data&&gone(e.data))}
 function gone(s){const n=dd(s);return n!==null&&(n<0||(n===0&&new Date().getHours()>=15))}
 function wkStart(s){const d=pd(s);if(!d)return null;const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m}
@@ -482,8 +507,8 @@ const RODZ={E:'EGZAMIN',Z:'ZALICZENIE',ZO:'ZALICZENIE NA OCENĘ'};
 const rc=it=>` style="--c:${colorOf(subjOf(it))}" data-id="${esc(it.id||'')}"`;
 const ROW={
   nowe:it=>`<li class="row"${rc(it)}><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b>${isNew(it)?'<span class="nw">NOWE</span>':''}<p>${esc(it.opis)}</p>${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
-  kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=gone(it.do||it.data),now=!past&&n!==null&&n<=0&&e>=0;
-    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small>${alerts(it)}${alerts(it)&&!gone(it.do||it.data)?`<button class="cal" data-cal="${esc(it.id)}" title="Dodaj do kalendarza">+ Kalendarz</button>`:''}</span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`},
+  kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=kalGone(it),sl=slotFor(it),now=!past&&(sl?nowMin()>=sl.s:n!==null&&n<=0&&e>=0);
+    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small>${alerts(it)}${alerts(it)&&!past?`<button class="cal" data-cal="${esc(it.id)}" title="Dodaj do kalendarza">+ Kalendarz</button>`:''}</span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?`<span class="tag g">dziś${sl?' '+esc(sl.g):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`},
   prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
   egz:it=>`<li class="row ek${egzDone(it)?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));const q=qlKind(it.nazwa,l&&l.u);const ic=`<span class="qi" style="--kc:${QLC[q]}"><svg viewBox="0 0 24 24" aria-hidden="true">${QLI[q]}</svg></span>`;return `<div class="tile ql">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></a>`:`<span class="qn">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></span>`}${ed(it)}</div>`}
@@ -541,16 +566,16 @@ function render(){
   const v=$('#view'),c=cur();
   if(!loaded){v.innerHTML=`<p class="empty">${esc(st.textContent)}</p>`;return}
   if(c==='skrot'){
-    const up=of('kal').filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)).sort(SORT.kal).slice(0,6);
+    const up=of('kal').filter(i=>pd(i.do||i.data)&&!kalGone(i)).sort(SORT.kal).slice(0,6);
     const nw=of('nowe').sort(SORT.nowe).slice(0,6);
-    v.innerHTML=todayLine()+dash()+`<div class="cols"><section><h3>Najbliższe terminy <a href="#kalendarium">całe kalendarium</a></h3>${list('kal',up,'Brak nadchodzących terminów.')}</section><section><h3>Ostatnio przesłane <a href="#materialy">wszystkie</a></h3>${list('nowe',nw,'Nie dodano jeszcze materiałów.')}</section></div><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Prace semestralne</h3>${list('prace',of('prace').sort(SORT.prace),'Brak prac semestralnych.')}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przedmioty</h3>${subjTiles()}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przydatne linki</h3>${list('linki',of('linki').sort(SORT.linki),'Brak linków.')}</section>`;
+    v.innerHTML=homeView(up,nw);
     return;
   }
   if(c==='plan'){v.innerHTML=planWeek();return}
   if(c==='usos'){v.innerHTML=usosView();return}
   if(c.startsWith('p-')){
     const n=subjects().find(x=>slug(x)===c),ed=role==='editor';
-    const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)),past=kal.filter(i=>!pd(i.do||i.data)||gone(i.do||i.data));
+    const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>pd(i.do||i.data)&&!kalGone(i)),past=kal.filter(i=>!pd(i.do||i.data)||kalGone(i));
     const sec=(t,title,arr,empty)=>`<section class="ps"><div class="sh"><h3>${title}</h3>${ed?`<button data-add="${t}" data-subj="${esc(n)}">+ Dodaj</button>`:''}</div>${list(t,arr,empty)}</section>`;
     v.style.setProperty('--c',colorOf(n));v.innerHTML=`<a class="back" href="#skrot">← Strona główna</a><div class="sh ph"><h2>${esc(n)}</h2>${folderOf(n)?`<a class="lk fold k-folder" href="${esc(folderOf(n))}" target="_blank" rel="noopener">${kIcon('Folder')}<span>Folder przedmiotu na Dysku</span></a>`:''}</div>`+
       (n==='INNE'?'<p class="note" style="margin:-6px 0 14px">Wpisy, które nie należą do żadnego przedmiotu z listy: praktyki, admissio, wydarzenia rocznika itp.</p>':'')+
@@ -572,7 +597,7 @@ function render(){
   }
   if(t==='kal'){
     tools=`<div class="tools"><label><input type="checkbox" id="fp"${state.p?' checked':''}> Pokaż minione</label></div>`;
-    if(!state.p)arr=arr.filter(i=>!gone(i.do||i.data));
+    if(!state.p)arr=arr.filter(i=>!kalGone(i));
   }
   if(t==='egz'){
     const np=arr.filter(egzDone).length;
@@ -903,7 +928,7 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   if(k===foldSent||k===prev||k==='{}')return;foldSent=k;
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-let polowa=(()=>{const d=new Date();return d.toDateString()+(d.getHours()>=15)})();setInterval(()=>{const d=new Date(),k=d.toDateString()+(d.getHours()>=15);if(polowa&&k!==polowa&&loaded)render();polowa=k},60000);
+setInterval(()=>{if(!loaded||document.hidden||ov.classList.contains('on'))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const c=cur();if(c==='skrot'||c==='kalendarium'||c==='plan'||c.startsWith('p-')){const y=scrollY;render();scrollTo(0,y)}},60000);
 /* karty dnia na stronie głównej: plan, sesja, imieniny */
 const DN=['nd','pon','wt','śr','czw','pt','sob'],DNL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -969,6 +994,28 @@ function todayLine(){const t=today(),pl=planFor(t),bits=[];
   if(nx){const n=dd(nx.data),k=String(nx.przedmiot||'');bits.push(n===0?`egzamin z ${esc(k)} <b>dziś</b>`:n===1?`egzamin z ${esc(k)} <b>jutro</b>`:`do egzaminu z ${esc(k)} <b>${n} dni</b>`)}
   const nw=items.filter(i=>i.typ==='nowe'&&isNew(i)).length;bits.push(nw?`<a href="#materialy">nowe materiały: <b>${nw}</b></a>`:'brak nowych materiałów');
   return `<p class="dzis">${bits.join('<span class="sep">·</span>')}</p>`}
+/* strona główna: rozwijane foldery (stan zapamiętany na urządzeniu) */
+const FDEF={dzis:1,term:1,nowe:1,sesja:1,osoby:1,przed:0,prace:0,linki:0};
+const FIC={dzis:"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",term:"<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/>",nowe:"<path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/>",sesja:"<path d='M22 10 12 5 2 10l10 5 10-5z'/><path d='M6 12v5c3 2 9 2 12 0v-5'/>",osoby:"<path d='M20 12v10H4V12'/><path d='M2 7h20v5H2zM12 22V7'/><path d='M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z'/>",przed:"<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>",prace:"<path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/>",linki:"<path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/>"};
+function fold(k,title,badge,body,more,wide){const st=lsGet('skrot-foldery',{}),open=k in st?st[k]:FDEF[k];
+  return `<details class="fd${wide?' wide':''}" data-fold="${k}"${open?' open':''}><summary><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true">${FIC[k]}</svg></span><span class="ft">${title}</span>${badge?`<span class="fb">${badge}</span>`:''}${more?`<a class="fm" href="${more[0]}">${more[1]}</a>`:''}<span class="fc" aria-hidden="true"></span></summary><div class="fdb">${body}</div></details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-fold]'))return;const st=lsGet('skrot-foldery',{});st[d.dataset.fold]=d.open;lsSet('skrot-foldery',st)},true);
+function homeView(up,nw){const t=today(),jt=new Date(t);jt.setDate(t.getDate()+1);
+  const hasPlan=lines(cfg.plan).length,pl=planFor(t);
+  const nN=items.filter(i=>i.typ==='nowe'&&isNew(i)).length,subs=subjects().filter(x=>x!=='INNE').length;
+  const ses=sesjaHtml(),os=osobyHtml(),pr=of('prace'),ln=of('linki');
+  const left=[
+    hasPlan||role==='editor'?fold('dzis','Dziś i jutro',hasPlan?(pl.length?pl.length+' zaj.':'wolne'):'',hasPlan?planHtml(t,'Dziś')+planHtml(jt,'Jutro'):'<p class="hint">Wpisz plan w menu ⋯ → Ustawienia rocznika.</p>',['#plan','cały tydzień']):'',
+    fold('term','Najbliższe terminy',up.length||'',list('kal',up,'Brak nadchodzących terminów.'),['#kalendarium','kalendarium']),
+    ses?fold('sesja','Sesja','',ses):''].join('');
+  const right=[
+    fold('nowe','Ostatnio przesłane',nN?nN+' nowe':'',list('nowe',nw,'Nie dodano jeszcze materiałów.'),['#materialy','wszystkie']),
+    os?fold('osoby','Imieniny i urodziny','',os):''].join('');
+  const bottom=[
+    fold('przed','Przedmioty',subs||'',subjTiles(),null,1),
+    fold('prace','Prace semestralne',pr.length||'',list('prace',pr.sort(SORT.prace),'Brak prac semestralnych.'),null,1),
+    fold('linki','Przydatne linki',ln.length||'',list('linki',ln.sort(SORT.linki),'Brak linków.'),null,1)].join('');
+  return todayLine()+`<div class="home"><div class="hcol">${left}</div><div class="hcol">${right}</div></div><div class="hall">${bottom}</div>`}
 /* notatki przy przedmiocie */
 const noteGet=k=>(lsGet('skrot-notatki',{})[k]||'');
 document.addEventListener('input',e=>{const n=e.target.closest('[data-note]');if(!n)return;const all=lsGet('skrot-notatki',{});all[n.dataset.note]=n.value;lsSet('skrot-notatki',all)});
