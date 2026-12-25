@@ -60,6 +60,11 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+.dzis{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,#e08a4f 16%,var(--card)),var(--card));border:1px solid var(--line);font-size:16px;line-height:1.5}
+.dzis .sep{margin:0 8px;color:var(--mute)}.dzis a{color:inherit}.dzis b{color:var(--ink)}
+.nw{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:5px;background:#e5243b;color:#fff;font:800 11px/1.3 var(--fh);letter-spacing:.05em;vertical-align:2px}
+.shr{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.shr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 @media (min-width:960px){.week{grid-template-columns:repeat(5,1fr);gap:10px}.wd{padding:12px}}
 .wd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.wd.today{border-color:#e08a4f;box-shadow:0 0 0 1px #e08a4f inset}
@@ -474,13 +479,13 @@ const ed=it=>role==='editor'?`<button class="ed" data-id="${esc(it.id)}">Edytuj<
 const of=t=>items.filter(i=>i.typ===t);
 
 const RODZ={E:'EGZAMIN',Z:'ZALICZENIE',ZO:'ZALICZENIE NA OCENĘ'};
-const rc=it=>` style="--c:${colorOf(subjOf(it))}"`;
+const rc=it=>` style="--c:${colorOf(subjOf(it))}" data-id="${esc(it.id||'')}"`;
 const ROW={
-  nowe:it=>`<li class="row"${rc(it)}><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
+  nowe:it=>`<li class="row"${rc(it)}><span class="dt">${fmt(it.data)}</span><div><b>${esc(it.przedmiot)}</b>${isNew(it)?'<span class="nw">NOWE</span>':''}<p>${esc(it.opis)}</p>${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
   kal:it=>{const n=dd(it.data),e=it.do?dd(it.do):n,past=gone(it.do||it.data),now=!past&&n!==null&&n<=0&&e>=0;
-    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small>${alerts(it)}${alerts(it)&&!gone(it.do||it.data)?`<button class="cal" data-cal="${esc(it.id)}" title="Dodaj do kalendarza">+ Kalendarz</button>`:''}</span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`},
-  prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}</div>${ed(it)}</li>`,
-  egz:it=>`<li class="row ek${egzDone(it)?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}</div>${ed(it)}</li>`,
+    return `<li class="row${past?' past':''}"${rc(it)}><span class="dt">${fmt(it.data)}${it.do?'–'+fmt(it.do):''}<small>${it.do?'':wd(it.data)}</small>${alerts(it)}${alerts(it)&&!gone(it.do||it.data)?`<button class="cal" data-cal="${esc(it.id)}" title="Dodaj do kalendarza">+ Kalendarz</button>`:''}</span><div><b>${esc(it.przedmiot)}</b>${now?'<span class="tag g">trwa</span>':n>0&&n<=14?`<span class="tag">${when(n)}</span>`:n===0?'<span class="tag g">dziś</span>':''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`},
+  prace:it=>`<li class="row"${rc(it)}><span class="dt">${esc(it.dzien||'')}</span><div><b>${esc(it.przedmiot)}</b><p>${esc(it.opis)}</p>${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
+  egz:it=>`<li class="row ek${egzDone(it)?' past':''}"${rc(it)}><span class="dt">${esc(RODZ[(it.rodzaj||'').split(' ')[0]]||(it.rodzaj||'').toUpperCase())}<small>${esc(it.godz||'')}</small></span><div><b>${esc(it.przedmiot)}</b>${it.data?`<span class="tag">${fmt(it.data)}${dd(it.data)>=0?' · '+when(dd(it.data)):''}</span>`:''}${it.opis?`<p>${esc(it.opis)}</p>`:''}${lks(it.linki)}${shr(it)}</div>${ed(it)}</li>`,
   linki:it=>{const l=(it.linki||[]).find(x=>/^https:\/\//.test(x.u||''));const q=qlKind(it.nazwa,l&&l.u);const ic=`<span class="qi" style="--kc:${QLC[q]}"><svg viewBox="0 0 24 24" aria-hidden="true">${QLI[q]}</svg></span>`;return `<div class="tile ql">${l?`<a href="${esc(l.u)}" target="_blank" rel="noopener">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></a>`:`<span class="qn">${ic}<span class="qt"><b>${esc(it.nazwa)}</b></span></span>`}${ed(it)}</div>`}
 };
 const SORT={
@@ -538,7 +543,7 @@ function render(){
   if(c==='skrot'){
     const up=of('kal').filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)).sort(SORT.kal).slice(0,6);
     const nw=of('nowe').sort(SORT.nowe).slice(0,6);
-    v.innerHTML=dash()+`<div class="cols"><section><h3>Najbliższe terminy <a href="#kalendarium">całe kalendarium</a></h3>${list('kal',up,'Brak nadchodzących terminów.')}</section><section><h3>Ostatnio przesłane <a href="#materialy">wszystkie</a></h3>${list('nowe',nw,'Nie dodano jeszcze materiałów.')}</section></div><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Prace semestralne</h3>${list('prace',of('prace').sort(SORT.prace),'Brak prac semestralnych.')}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przedmioty</h3>${subjTiles()}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przydatne linki</h3>${list('linki',of('linki').sort(SORT.linki),'Brak linków.')}</section>`;
+    v.innerHTML=todayLine()+dash()+`<div class="cols"><section><h3>Najbliższe terminy <a href="#kalendarium">całe kalendarium</a></h3>${list('kal',up,'Brak nadchodzących terminów.')}</section><section><h3>Ostatnio przesłane <a href="#materialy">wszystkie</a></h3>${list('nowe',nw,'Nie dodano jeszcze materiałów.')}</section></div><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Prace semestralne</h3>${list('prace',of('prace').sort(SORT.prace),'Brak prac semestralnych.')}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przedmioty</h3>${subjTiles()}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przydatne linki</h3>${list('linki',of('linki').sort(SORT.linki),'Brak linków.')}</section>`;
     return;
   }
   if(c==='plan'){v.innerHTML=planWeek();return}
@@ -643,7 +648,7 @@ $('#exdel').addEventListener('click',async e=>{
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 $('#cfg').addEventListener('click',()=>{if(role==='editor')open('cfg')});
-$('#out').addEventListener('click',()=>{try{localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo')}catch(e){}location.reload()});
+$('#out').addEventListener('click',()=>{try{localStorage.removeItem('skrot-cache');localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo')}catch(e){}location.reload()});
 $('#view').addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');if(a){open(a.dataset.add,null,a.dataset.subj);return}
   const b=e.target.closest('button[data-id]');if(b){const it=items.find(i=>i.id===b.dataset.id);if(it)open(it.typ,it)}
@@ -744,7 +749,7 @@ async function load(){
   ver=await rpc('get_version');
   const c=rows.find(r=>r.id==='config');cfg=c?c.doc:{};
   items=rows.filter(r=>r.id!=='config').map(r=>Object.assign({},r.doc,{id:r.id}));
-  loaded=true;renderHead();
+  loaded=true;lsSet('skrot-cache',{rows,ver,role,t:Date.now()});renderHead();
   if(!(ov.classList.contains('on')||document.activeElement?.id==='q'))render();
 }
 async function poll(){
@@ -941,6 +946,29 @@ function usosView(){const ua=navigator.userAgent,andr=/Android/i.test(ua),ios=/i
   const phone=`<section class="uc"><h3>📱 Mobilny USOS – na telefonie</h3><p>Oceny, plan i sprawdziany w oficjalnej aplikacji USOS. Logujesz się raz kontem uczelni (CAS).</p>${andr?`<a class="pri iabb" href="${intent}">Otwórz aplikację Mobilny USOS</a><a class="iabb" href="${USOS.play}" target="_blank" rel="noopener">Pobierz z Google Play</a>`:ios?`<a class="pri iabb" href="${USOS.app}" target="_blank" rel="noopener">Pobierz z App Store</a>`:`<a class="iabb" href="${USOS.play}" target="_blank" rel="noopener">Google Play (Android)</a><a class="iabb" href="${USOS.app}" target="_blank" rel="noopener">App Store (iPhone)</a>`}</section>`;
   const web=`<section class="uc"><h3>💻 USOSweb – na komputerze</h3><p>Logowanie przez CAS uczelni (login i hasło do USOS).</p><a class="${tel?'':'pri '}iabb" href="${USOS.web}" target="_blank" rel="noopener">Zaloguj się do USOSweb</a><a class="iabb" href="${USOS.oceny}" target="_blank" rel="noopener">Moje oceny</a></section>`;
   return `<h2>USOS · oceny</h2><p class="hint" style="margin:-4px 0 14px">BilApka nie widzi Twoich ocen – otwierają się w USOS po Twoim zalogowaniu.</p><div class="ucs">${tel?phone+web:web+phone}</div>`}
+/* udostępnianie wpisu, znaczek NOWE, jedno zdanie na dziś */
+const SHI=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>`;
+const shr=it=>`<button class="shr" data-share="${esc(it.id||'')}" title="Udostępnij">${SHI}<span>Udostępnij</span></button>`;
+function shareText(it){const t=it.typ,d=it.data?fmt(it.data)+(it.do?'–'+fmt(it.do):''):'';
+  if(t==='nowe')return `Nowe w BilApce: ${it.przedmiot||''}${it.opis?' – '+it.opis:''}`;
+  if(t==='egz')return `${/^E\b/.test(it.rodzaj||'')?'Egzamin':'Zaliczenie'}: ${it.przedmiot||''}${d?' · '+d:''}${it.opis?' · '+it.opis:''}`;
+  if(t==='prace')return `Praca semestralna: ${it.przedmiot||''}${it.opis?' – '+it.opis:''}${it.dzien?' · termin: '+it.dzien:''}`;
+  return `${(alerts(it).includes('EGZAMIN')?'Egzamin':alerts(it).includes('KOLOKWIUM')?'Kolokwium':'Termin')}: ${it.przedmiot||''}${d?' · '+d:''}${it.opis?' · '+it.opis:''}`}
+async function shareIt(it){const text=shareText(it),url=location.origin+'/#'+(it.typ==='egz'?'egzaminy':it.typ==='kal'?'kalendarium':'skrot');
+  try{if(navigator.share){await navigator.share({title:'BilApka',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Skopiowano – wklej w Messengerze, SMS-ie lub WhatsAppie.')}catch(e){prompt('Skopiuj i wyślij:',text+'\n'+url)}}
+const OPN='skrot-otwarte';
+function isNew(it){const s=seen();if(!s||(it.zmieniono||0)<=s)return false;return !lsGet(OPN,[]).includes(it.id)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-share]');if(b){const it=items.find(i=>i.id===b.dataset.share);if(it)shareIt(it);return}
+  const a=e.target.closest('.row .lk');if(a){const li=a.closest('[data-id]');if(li){const o=lsGet(OPN,[]);if(!o.includes(li.dataset.id)){o.push(li.dataset.id);lsSet(OPN,o.slice(-300))}li.querySelector('.nw')?.remove()}}
+});
+function todayLine(){const t=today(),pl=planFor(t),bits=[];
+  bits.push(lines(cfg.plan).length?(pl.length?`<b>Dziś zajęcia: ${pl.length}</b>${pl[0]?` (od ${esc(String(pl[0].g).split(/[–-]/)[0])})`:''}`:'<b>Dziś bez zajęć</b>'):`<b>${DNL[t.getDay()].replace(/^./,c=>c.toUpperCase())} ${t.getDate()}.${RZ[t.getMonth()]}</b>`);
+  const nx=of('egz').filter(i=>i.data&&!gone(i.data)).sort((a,b)=>pd(a.data)-pd(b.data))[0];
+  if(nx){const n=dd(nx.data),k=String(nx.przedmiot||'');bits.push(n===0?`egzamin z ${esc(k)} <b>dziś</b>`:n===1?`egzamin z ${esc(k)} <b>jutro</b>`:`do egzaminu z ${esc(k)} <b>${n} dni</b>`)}
+  const nw=items.filter(i=>i.typ==='nowe'&&isNew(i)).length;bits.push(nw?`<a href="#materialy">nowe materiały: <b>${nw}</b></a>`:'brak nowych materiałów');
+  return `<p class="dzis">${bits.join('<span class="sep">·</span>')}</p>`}
 /* notatki przy przedmiocie */
 const noteGet=k=>(lsGet('skrot-notatki',{})[k]||'');
 document.addEventListener('input',e=>{const n=e.target.closest('[data-note]');if(!n)return;const all=lsGet('skrot-notatki',{});all[n.dataset.note]=n.value;lsSet('skrot-notatki',all)});
@@ -1032,13 +1060,16 @@ const inApp=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram/i.test(navigator.us
   const cp=box.querySelector('#iab-copy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.textContent='Skopiowano ✓'}catch(e){prompt('Skopiuj link:',url)}};
 })();
 (async()=>{
+  // Szybki start: od razu pokaż dane zapamiętane po ostatnim logowaniu na tym urządzeniu; świeże dociągną się w tle.
+  const c0=getSaved()?lsGet('skrot-cache',null):null;
+  if(c0&&Array.isArray(c0.rows)){c0.rows=c0.rows.filter(r=>r&&r.id);const cc=c0.rows.find(r=>r.id==='config');cfg=cc?cc.doc:{};items=c0.rows.filter(r=>r.id!=='config').map(r=>Object.assign({},r.doc,{id:r.id}));role=c0.role||'viewer';ver=c0.ver||'';loaded=true;$('#login').classList.remove('on');renderHead();render();setStatus('Wczytuję najnowsze…',1)}
   try{
     const c=await (await fetch('supabase-config.json',{cache:'no-store'})).json();
     if(!window.supabase||!c.url||!c.key||c.url.includes('WKLEJ'))throw new Error('cfg');
     sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:false}});
   }catch(e){$('#lerr').textContent='Aplikacja nie jest jeszcze połączona z bazą (plik supabase-config.json).';setStatus('Brak konfiguracji bazy',0);return}
   let saved=getSaved();try{remember=!!localStorage.getItem('skrot-haslo')}catch(e){}
-  if(saved){try{if(await login(saved))return}catch(e){}try{localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo')}catch(e){}}
+  if(saved){try{if(await login(saved))return}catch(e){if(c0){setStatus('Brak połączenia – pokazuję zapisane dane',0);return}}try{localStorage.removeItem('skrot-haslo');sessionStorage.removeItem('skrot-haslo');localStorage.removeItem('skrot-cache')}catch(e){}role=null;loaded=false;$('#login').classList.add('on')}
   setTimeout(()=>$('#lp').focus(),50);
 })();
 }
