@@ -60,6 +60,14 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 #menu circle[r="1.6"],.ib circle[r="1.6"]{fill:currentColor;stroke:none}
 #xp{position:fixed;inset:0;background:rgba(10,4,8,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:25;overflow-y:auto}
 #xp.on{display:flex}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+@media (min-width:960px){.week{grid-template-columns:repeat(5,1fr);gap:10px}.wd{padding:12px}}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.wd.today{border-color:#e08a4f;box-shadow:0 0 0 1px #e08a4f inset}
+.wd h3{margin:0 0 8px;font-size:17px;text-transform:capitalize}.wd h3 small{font-size:11px;text-transform:uppercase;background:#e08a4f;color:#1a0e06;border-radius:4px;padding:2px 5px;margin-left:4px}
+.wd ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.wd li{display:grid;gap:2px}.wd li .pg{font-weight:700;color:#e08a4f;font-variant-numeric:tabular-nums}.wd li small{display:block;color:var(--mute);font-size:13px}
+.wd li.done{opacity:.45}.wd li .po{color:#2fbf77!important;font-weight:700}
+.ucs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.uc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}.uc h3{margin:0;font-size:18px}.uc p{margin:0;color:var(--mute)}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 28px}
 .dc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px;align-content:start;border-top:3px solid var(--a,#e08a4f)}
 .dc h4{margin:0;font:700 13px/1.2 var(--fh);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -414,7 +422,7 @@ const S={
   egz:{t:'Egzaminy i zaliczenia',add:'Dodaj pozycję',f:[['przedmiot','Przedmiot','subj',1],['rodzaj','Rodzaj','sel:E – egzamin|Z – zaliczenie|ZO – zaliczenie na ocenę'],['godz','Godziny (np. W 30 albo Ćw 15)','text'],['data','Data (jeśli znana)','date'],['opis','Forma i uwagi (np. ustny, sala 5, godz. 9.00)','text'],['linki','Linki','links']]},
   linki:{t:'Przydatne linki',add:'Dodaj link',f:[['nazwa','Nazwa','text',1],['linki','Link','links',1]]}
 };
-const TABS=[['egzaminy','EGZAMINY','egz'],['kalendarium','Kalendarium','kal'],['skrot','Strona główna'],['prace','Prace semestralne','prace',1],['linki','Linki','linki',1],['materialy','Ostatnio przesłane','nowe',1]];
+const TABS=[['egzaminy','EGZAMINY','egz'],['kalendarium','Kalendarium','kal'],['skrot','Strona główna'],['plan','Plan zajęć'],['usos','USOS · oceny'],['prace','Prace semestralne','prace',1],['linki','Linki','linki',1],['materialy','Ostatnio przesłane','nowe',1]];
 let sb=null,pass='',role=null,ver='',items=[],cfg={},loaded=false,form=null,lastDel=null,tt=null,arm=false,exArm=false;
 const st=$('#status'),ov=$('#ov'),fm=$('#fm');
 
@@ -508,8 +516,8 @@ function driveCounts(){
 function subjOf(i){const n=subjects();return n.includes(i.przedmiot)&&i.przedmiot!=='INNE'?i.przedmiot:'INNE'}
 const bySubj=(name,t)=>of(t).filter(i=>subjOf(i)===name);
 function cur(){const h=location.hash.slice(1);if(h.startsWith('p-')&&subjects().some(x=>slug(x)===h))return h;return TABS.find(x=>x[0]===h)?h:'skrot'}
-const NAVS={materialy:'Nowe',kalendarium:'Kalendarium',skrot:'Główna',prace:'Prace',egzaminy:'Egzaminy',linki:'Linki'};
-const NAVI={materialy:"<path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/>",kalendarium:"<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/><path d='M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01'/>",skrot:"<path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5'/>",prace:"<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6'/><path d='M8 13h5M8 17h3'/><path d='m15.5 17.5 3-3 1.5 1.5-3 3H15.5z'/>",egzaminy:"<path d='M22 10 12 5 2 10l10 5 10-5z'/><path d='M6 12v5c3 2 9 2 12 0v-5'/><path d='M22 10v6'/>",linki:"<path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/>"};
+const NAVS={plan:'Plan',usos:'USOS',materialy:'Nowe',kalendarium:'Kalendarium',skrot:'Główna',prace:'Prace',egzaminy:'Egzaminy',linki:'Linki'};
+const NAVI={plan:"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",usos:"<circle cx='12' cy='8' r='6'/><path d='M15.5 13 17 22l-5-3-5 3 1.5-9'/>",materialy:"<path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/>",kalendarium:"<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/><path d='M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01'/>",skrot:"<path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5'/>",prace:"<path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6'/><path d='M8 13h5M8 17h3'/><path d='m15.5 17.5 3-3 1.5 1.5-3 3H15.5z'/>",egzaminy:"<path d='M22 10 12 5 2 10l10 5 10-5z'/><path d='M6 12v5c3 2 9 2 12 0v-5'/><path d='M22 10v6'/>",linki:"<path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/>"};
 function renderNav(){const c=cur(),cc=c.startsWith('p-')||c==='materialy'?'skrot':c,nv=$('#nav');nv.innerHTML=TABS.filter(t=>!t[3]).map(([h,n])=>`<a href="#${h}" title="${n}" aria-label="${n}"${h===cc?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[h]||''}</svg><span class="nl">${n}</span><span class="ns">${NAVS[h]||n}</span></a>`).join('');const a=nv.querySelector('[aria-current]');if(a&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2}
 
 function renderHead(){
@@ -533,6 +541,8 @@ function render(){
     v.innerHTML=dash()+`<div class="cols"><section><h3>Najbliższe terminy <a href="#kalendarium">całe kalendarium</a></h3>${list('kal',up,'Brak nadchodzących terminów.')}</section><section><h3>Ostatnio przesłane <a href="#materialy">wszystkie</a></h3>${list('nowe',nw,'Nie dodano jeszcze materiałów.')}</section></div><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Prace semestralne</h3>${list('prace',of('prace').sort(SORT.prace),'Brak prac semestralnych.')}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przedmioty</h3>${subjTiles()}</section><section style="margin-top:32px"><h3 style="font-size:22px;margin-bottom:10px">Przydatne linki</h3>${list('linki',of('linki').sort(SORT.linki),'Brak linków.')}</section>`;
     return;
   }
+  if(c==='plan'){v.innerHTML=planWeek();return}
+  if(c==='usos'){v.innerHTML=usosView();return}
   if(c.startsWith('p-')){
     const n=subjects().find(x=>slug(x)===c),ed=role==='editor';
     const kal=bySubj(n,'kal').sort(SORT.kal),up=kal.filter(i=>pd(i.do||i.data)&&!gone(i.do||i.data)),past=kal.filter(i=>!pd(i.do||i.data)||gone(i.do||i.data));
@@ -571,7 +581,7 @@ const state={q:'',s:'',p:false,pe:false};
 /* formularz */
 function open(t,it,subj){
   form={t,id:it?it.id:null};arm=false;
-  const ff=t==='cfg'?[['nazwa','Nazwa rocznika (np. Rok III)','text',1],['semestr','Semestr (np. Semestr V)','text'],['folder','Link do folderu ze wszystkimi przedmiotami','text'],['przypis','Przypis pod nagłówkiem (opcjonalnie)','text'],['plan','Plan zajęć – każde zajęcia w nowej linii: dzień | godziny | przedmiot | sala | prowadzący  (np. pon | 8:00–9:30 | Misjologia | s. 5 | ks. Łukasz Niepsuj). Po egzaminie przedmiot sam znika z planu.','area'],['dyzury','Dyżury – każdy w nowej linii: obowiązek | osoba1, osoba2, … (co tydzień kolejna osoba)','area'],['dyzuryOd','Dyżury liczone od tygodnia (poniedziałek)','date'],['osoby','Imieniny i urodziny – każde w nowej linii: imię i nazwisko | dzień.miesiąc | imieniny albo urodziny','area'],['ankieta','Ankieta – jedna linia: pytanie | odpowiedź 1 | odpowiedź 2 | … (puste = brak ankiety)','text'],['sem2data','Początek następnego semestru','date'],['sem2nazwa','Nazwa następnego semestru (np. II semestr)','text'],['przedmioty','Przedmioty – każdy w nowej linii: Nazwa | link do folderu | #kolor (link i kolor opcjonalne)','area'],['haslo_r','Nowe hasło rocznika (zostaw puste, żeby nie zmieniać)','pass'],['haslo_e','Nowe hasło edytorów (zostaw puste, żeby nie zmieniać)','pass']]:S[t].f;
+  const ff=t==='cfg'?[['nazwa','Nazwa rocznika (np. Rok III)','text',1],['semestr','Semestr (np. Semestr V)','text'],['folder','Link do folderu ze wszystkimi przedmiotami','text'],['przypis','Przypis pod nagłówkiem (opcjonalnie)','text'],['plan','Plan zajęć – każde zajęcia w nowej linii: dzień | godziny | przedmiot | sala | prowadzący  (np. pon | 8:00–9:30 | Misjologia | s. 5 | ks. Łukasz Niepsuj). Po egzaminie przedmiot sam znika z planu.','area'],['osoby','Imieniny i urodziny – każde w nowej linii: imię i nazwisko | dzień.miesiąc | imieniny albo urodziny','area'],['sem2data','Początek następnego semestru','date'],['sem2nazwa','Nazwa następnego semestru (np. II semestr)','text'],['przedmioty','Przedmioty – każdy w nowej linii: Nazwa | link do folderu | #kolor (link i kolor opcjonalne)','area'],['haslo_r','Nowe hasło rocznika (zostaw puste, żeby nie zmieniać)','pass'],['haslo_e','Nowe hasło edytorów (zostaw puste, żeby nie zmieniać)','pass']]:S[t].f;
   const src=t==='cfg'?Object.assign({},cfg,{przedmioty:subjects().map(n=>[n,folderOf(n),(cfg.kolory||{})[n]||''].filter(Boolean).join(' | ')).join('\n')}):(it||(subj&&subj!=='INNE'?{przedmiot:subj}:{}));
   fm.innerHTML=`<h2>${t==='cfg'?'Ustawienia rocznika':(it?'Edytuj':S[t].add)}</h2>`+ff.map(([k,l,ty,req])=>{
     const v=k==='linki'?(src.linki||[]).map(x=>x.n?x.n+' | '+x.u:x.u).join('\n'):(src[k]||(ty==='date'&&k==='data'&&!it&&t!=='egz'?iso(today()):''));
@@ -591,7 +601,7 @@ function parseLinks(s){return s.split('\n').map(x=>x.trim()).filter(Boolean).map
 
 fm.addEventListener('submit',async e=>{
   e.preventDefault();if(role!=='editor'||!form)return;
-  const t=form.t,ff=t==='cfg'?[['nazwa',0,0,1],['semestr'],['folder'],['przypis'],['plan'],['dyzury'],['dyzuryOd'],['osoby'],['ankieta'],['sem2data'],['sem2nazwa'],['przedmioty']]:S[t].f,data={};
+  const t=form.t,ff=t==='cfg'?[['nazwa',0,0,1],['semestr'],['folder'],['przypis'],['plan'],['osoby'],['sem2data'],['sem2nazwa'],['przedmioty']]:S[t].f,data={};
   for(const [k,,,req] of ff){const el=fm.elements[k];const raw=el.value.trim();data[k]=k==='linki'?parseLinks(raw):k==='przedmioty'?raw:raw;
     if(req&&(k==='linki'?!data[k].length:!raw)){$('#ferr').textContent='Uzupełnij pola oznaczone gwiazdką.';el.focus();return}}
   if(t==='cfg'){const names=[],fol={},kol={};for(const l of String(data.przedmioty||'').split('\n')){const ps=l.split('|').map(x=>x.trim());const n=ps[0];if(!n)continue;const u=ps.find(x=>/^https:\/\//.test(x)),c=ps.find(x=>/^#[0-9a-f]{6}$/i.test(x));if(n!=='INNE'&&!names.includes(n))names.push(n);if(u)fol[n]=u;if(c)kol[n]=c.toLowerCase()}data.przedmioty=names;data.foldery=fol;data.kolory=kol}
@@ -889,7 +899,7 @@ function pushFolders(){if(role!=='editor')return;const f=Object.fromEntries(subj
   fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'folders',p:pass,foldery:f})}).then(r=>{if(r.ok)try{sessionStorage.setItem('skrot-foldery',k)}catch(e){}}).catch(()=>{})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 let polowa=(()=>{const d=new Date();return d.toDateString()+(d.getHours()>=15)})();setInterval(()=>{const d=new Date(),k=d.toDateString()+(d.getHours()>=15);if(polowa&&k!==polowa&&loaded)render();polowa=k},60000);
-/* karty dnia na stronie głównej: plan, sesja, dyżury, imieniny, ankieta */
+/* karty dnia na stronie głównej: plan, sesja, imieniny */
 const DN=['nd','pon','wt','śr','czw','pt','sob'],DNL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const lines=v=>String(v||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]);
@@ -903,36 +913,34 @@ function sesjaHtml(){const sub=egzSubjects();if(!sub.length)return '';const zal=
   const nx=of('egz').filter(i=>i.data&&!gone(i.data)).sort((a,b)=>pd(a.data)-pd(b.data))[0];const n=nx?dd(nx.data):null;
   return `<div class="dc dc-s"><h4>Sesja</h4>${nx?`<p class="big">${n===0?'Dziś':n===1?'Jutro':n+' dni'}</p><p class="hint">do: ${esc(nx.przedmiot)}${/^E\b/.test(nx.rodzaj||'')?' (egzamin)':''}</p>`:'<p class="hint">Brak zaplanowanych egzaminów.</p>'}
   <div class="prog"><span style="width:${Math.round(ok/sub.length*100)}%"></span></div><p class="hint"><b>${ok} z ${sub.length}</b> zaliczone</p><button class="mini" id="d-zal">Zaznacz zaliczone</button></div>`}
-function dyzWeek(){const od=pd(cfg.dyzuryOd)||new Date(2026,8,28);const m=wkStart(iso(today()));return Math.floor((m-wkStart(iso(od)))/6048e5)}
-function dyzury(){const w=dyzWeek();return lines(cfg.dyzury).map(p=>{const os=(p[1]||'').split(',').map(x=>x.trim()).filter(Boolean);return {o:p[0],kto:os.length?os[((w%os.length)+os.length)%os.length]:'',os}})}
-function dyzHtml(){const d=dyzury();if(!d.length)return '';const ja=lsGet('skrot-ja','');const moje=d.filter(x=>ja&&x.kto===ja);
-  return `<div class="dc"><h4>Dyżury w tym tygodniu</h4>${moje.length?`<p class="moja">Twoja kolej: <b>${moje.map(x=>esc(x.o)).join(', ')}</b></p>`:''}<ul class="dl">${d.map(x=>`<li${ja&&x.kto===ja?' class="me"':''}><span>${esc(x.o)}</span><b>${esc(x.kto)}</b></li>`).join('')}</ul><button class="mini" id="d-ja">${ja?'To nie ja? Zmień':'Kim jesteś? Wybierz siebie'}</button></div>`}
 function osobyHtml(){const t=today(),y=t.getFullYear();const a=lines(cfg.osoby).map(p=>{const m=(p[1]||'').match(/(\d{1,2})\.(\d{1,2})/);if(!m)return null;let d=new Date(y,+m[2]-1,+m[1]);if(d<t)d=new Date(y+1,+m[2]-1,+m[1]);return {n:p[0],d,r:/urodz/i.test(p[2]||'')?'urodziny':'imieniny',k:Math.round((d-t)/864e5)}}).filter(x=>x&&x.k<=14).sort((a,b)=>a.k-b.k);
   if(!a.length)return '';const dz=a.filter(x=>!x.k),wk=a.filter(x=>x.k);
   return `<div class="dc dc-o"><h4>Imieniny i urodziny</h4>${dz.map(x=>`<p class="moja">🎉 Dziś ${x.r}: <b>${esc(x.n)}</b></p>`).join('')}${wk.length?`<ul class="dl">${wk.slice(0,4).map(x=>`<li><span>${x.d.getDate()}.${RZ[x.d.getMonth()]} · ${x.r}</span><b>${esc(x.n)}</b></li>`).join('')}</ul>`:''}</div>`}
-const ANK_FN='/.netlify/functions/ankieta';let ankRes=null;
-function ankDef(){const p=String(cfg.ankieta||'').split('|').map(x=>x.trim()).filter(Boolean);if(p.length<3)return null;let h=0;for(const ch of p.join('|'))h=(h*31+ch.charCodeAt(0))|0;return {id:'a'+(h>>>0).toString(36),q:p[0],o:p.slice(1)}}
-function voter(){let v=lsGet('skrot-glosujacy','');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);lsSet('skrot-glosujacy',v)}return v}
-async function ankLoad(a,vote){try{const r=await fetch(ANK_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:vote===undefined?'get':'vote',p:pass,id:a.id,opt:vote,voter:voter(),n:a.o.length})});if(r.ok)ankRes=Object.assign(await r.json(),{id:a.id})}catch(e){}const el=$('#ank');if(el)el.outerHTML=ankHtml()}
-function ankHtml(){const a=ankDef();if(!a)return '';const r=ankRes&&ankRes.id===a.id?ankRes:null;if(!r)setTimeout(()=>ankLoad(a),0);
-  const tot=r?r.counts.reduce((x,y)=>x+y,0):0,mine=r?r.mine:null;
-  return `<div class="dc dc-a" id="ank"><h4>Ankieta</h4><p class="q">${esc(a.q)}</p>${a.o.map((o,i)=>{const c=r?r.counts[i]||0:0,pc=tot?Math.round(c/tot*100):0;return mine==null?`<button class="opt" data-vote="${i}">${esc(o)}</button>`:`<div class="res${mine===i?' me':''}"><span style="width:${pc}%"></span><b>${esc(o)}</b><small>${c} · ${pc}%</small></div>`}).join('')}<p class="hint">${r?(mine==null?'Wybierz odpowiedź – głos jest anonimowy.':`Głosów: ${tot}. Wyniki na żywo.`):'Wczytuję…'}</p></div>`}
 function dash(){
   const t=today(),jt=new Date(t);jt.setDate(t.getDate()+1);
   const plan=String(cfg.plan||'').trim()?`<div class="dc dc-p"><h4>Plan zajęć</h4>${planHtml(t,'Dziś')}${planHtml(jt,'Jutro')}</div>`:(role==='editor'?`<div class="dc dc-p"><h4>Plan zajęć</h4><p class="hint">Wpisz plan w menu ⋯ → Ustawienia rocznika, a tu pojawią się zajęcia na dziś i jutro.</p></div>`:'');
-  const cards=[plan,sesjaHtml(),dyzHtml(),osobyHtml(),ankHtml()].filter(Boolean);
+  const cards=[plan,sesjaHtml(),osobyHtml()].filter(Boolean);
   return cards.length?`<div class="dash">${cards.join('')}</div>`:'';
 }
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-vote]');if(v){const a=ankDef();if(a){v.disabled=true;ankLoad(a,+v.dataset.vote)}return}
   if(e.target.closest('#d-zal')){const sub=egzSubjects(),zal=lsGet('skrot-zaliczone',[]);sheet(`<h2>Zaliczone przedmioty</h2><p class="hint">Zaznacz, co już masz zaliczone. Widzisz to tylko Ty.</p><div class="zl">${sub.map(x=>`<label class="chk"><input type="checkbox" data-zal="${esc(x)}"${zal.includes(x)?' checked':''}> ${esc(x)}</label>`).join('')}</div>`);return}
-  if(e.target.closest('#d-ja')){const all=[...new Set(dyzury().flatMap(x=>x.os))].sort((a,b)=>a.localeCompare(b,'pl'));const ja=lsGet('skrot-ja','');sheet(`<h2>Kim jesteś?</h2><p class="hint">Dzięki temu wyróżnię Twoje dyżury. Zapisuje się tylko na tym urządzeniu.</p><div class="zl">${all.map(x=>`<label class="chk"><input type="radio" name="ja" data-ja="${esc(x)}"${x===ja?' checked':''}> ${esc(x)}</label>`).join('')}</div>`);return}
   const c=e.target.closest('[data-cal]');if(c){const it=items.find(i=>i.id===c.dataset.cal);if(it)calSheet(it)}
 });
 document.addEventListener('change',e=>{
   const z=e.target.closest('[data-zal]');if(z){let zal=lsGet('skrot-zaliczone',[]);zal=z.checked?[...new Set([...zal,z.dataset.zal])]:zal.filter(x=>x!==z.dataset.zal);lsSet('skrot-zaliczone',zal);if(cur()==='skrot')render()}
-  const j=e.target.closest('[data-ja]');if(j){lsSet('skrot-ja',j.dataset.ja);shut();if(cur()==='skrot')render();toast('Zapisano. Twoje dyżury będą wyróżnione.')}
 });
+/* zakładka Plan: cały tydzień */
+function planWeek(){const all=lines(cfg.plan);if(!all.length)return `<h2>Plan zajęć</h2><p class="empty">${role==='editor'?'Wpisz plan w menu ⋯ → Ustawienia rocznika.':'Plan zajęć nie został jeszcze wpisany.'}</p>`;
+  const td=DN[today().getDay()];
+  return `<h2>Plan zajęć</h2><p class="hint" style="margin:-4px 0 14px">${esc(cfg.semestr||'')} · przedmioty po egzaminie są wyszarzone</p><div class="week">${['pon','wt','śr','czw','pt'].map((k,i)=>{const a=all.filter(p=>p[0].toLowerCase().replace(/\.$/,'')===k).map(p=>({g:p[1]||'',n:p[2]||'',s:p[3]||'',t:p[4]||'',x:examPassed(p[2])})).sort((a,b)=>a.g.localeCompare(b.g,'pl',{numeric:true}));
+    return `<section class="wd${k===td?' today':''}"><h3>${DNL[i+1]}${k===td?' <small>dziś</small>':''}</h3>${a.length?`<ul>${a.map(x=>`<li${x.x?' class="done"':''}><span class="pg">${esc(x.g)}</span><span><b>${esc(x.n)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${x.t?`<small>${esc(x.t)}</small>`:''}${x.x?'<small class="po">po egzaminie</small>':''}</span></li>`).join('')}</ul>`:'<p class="hint">Brak zajęć</p>'}</section>`}).join('')}</div>`}
+/* zakładka USOS: oceny – aplikacja na telefonie, USOSweb na komputerze */
+const USOS={play:'https://play.google.com/store/apps/details?id=pl.edu.usos.mobilny&hl=pl',app:'https://apps.apple.com/pl/app/id6747705479',web:'https://usosweb.upjp2.edu.pl/kontroler.php?_action=logowaniecas/index',oceny:'https://usosweb.upjp2.edu.pl/kontroler.php?_action=dla_stud/studia/oceny/index'};
+function usosView(){const ua=navigator.userAgent,andr=/Android/i.test(ua),ios=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),tel=andr||ios;
+  const intent='intent:#Intent;package=pl.edu.usos.mobilny;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url='+encodeURIComponent(USOS.play)+';end';
+  const phone=`<section class="uc"><h3>📱 Mobilny USOS – na telefonie</h3><p>Oceny, plan i sprawdziany w oficjalnej aplikacji USOS. Logujesz się raz kontem uczelni (CAS).</p>${andr?`<a class="pri iabb" href="${intent}">Otwórz aplikację Mobilny USOS</a><a class="iabb" href="${USOS.play}" target="_blank" rel="noopener">Pobierz z Google Play</a>`:ios?`<a class="pri iabb" href="${USOS.app}" target="_blank" rel="noopener">Pobierz z App Store</a>`:`<a class="iabb" href="${USOS.play}" target="_blank" rel="noopener">Google Play (Android)</a><a class="iabb" href="${USOS.app}" target="_blank" rel="noopener">App Store (iPhone)</a>`}</section>`;
+  const web=`<section class="uc"><h3>💻 USOSweb – na komputerze</h3><p>Logowanie przez CAS uczelni (login i hasło do USOS).</p><a class="${tel?'':'pri '}iabb" href="${USOS.web}" target="_blank" rel="noopener">Zaloguj się do USOSweb</a><a class="iabb" href="${USOS.oceny}" target="_blank" rel="noopener">Moje oceny</a></section>`;
+  return `<h2>USOS · oceny</h2><p class="hint" style="margin:-4px 0 14px">BilApka nie widzi Twoich ocen – otwierają się w USOS po Twoim zalogowaniu.</p><div class="ucs">${tel?phone+web:web+phone}</div>`}
 /* notatki przy przedmiocie */
 const noteGet=k=>(lsGet('skrot-notatki',{})[k]||'');
 document.addEventListener('input',e=>{const n=e.target.closest('[data-note]');if(!n)return;const all=lsGet('skrot-notatki',{});all[n.dataset.note]=n.value;lsSet('skrot-notatki',all)});
