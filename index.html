@@ -1015,7 +1015,7 @@ function homeView(up,nw){const t=today(),jt=new Date(t);jt.setDate(t.getDate()+1
     fold('przed','Przedmioty',subs||'',subjTiles(),null,1),
     fold('prace','Prace semestralne',pr.length||'',list('prace',pr.sort(SORT.prace),'Brak prac semestralnych.'),null,1),
     fold('linki','Przydatne linki',ln.length||'',list('linki',ln.sort(SORT.linki),'Brak linków.'),null,1)].join('');
-  return todayLine()+`<div class="home"><div class="hcol">${left}</div><div class="hcol">${right}</div></div><div class="hall">${bottom}</div>`}
+  return `<div class="home"><div class="hcol">${left}</div><div class="hcol">${right}</div></div><div class="hall">${bottom}</div>`}
 /* notatki przy przedmiocie */
 const noteGet=k=>(lsGet('skrot-notatki',{})[k]||'');
 document.addEventListener('input',e=>{const n=e.target.closest('[data-note]');if(!n)return;const all=lsGet('skrot-notatki',{});all[n.dataset.note]=n.value;lsSet('skrot-notatki',all)});
