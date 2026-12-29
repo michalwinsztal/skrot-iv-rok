@@ -44,7 +44,6 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 .tb .lc{background:none;border-radius:0;padding:0;box-shadow:none}
 .tb .logo{width:auto;height:clamp(60px,15.4vw,100px)}
 .tb .lc{position:relative}
-.tb.nowe .lc::after{content:"";position:absolute;top:6%;right:-2px;width:clamp(11px,2.6vw,15px);height:clamp(11px,2.6vw,15px);border-radius:50%;background:#e5243b;box-shadow:0 0 0 2px #26272d,0 0 10px rgba(229,36,59,.7)}
 .ib{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px}
 .ib:hover{background:rgba(255,255,255,.22)}
 .ib svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -819,8 +818,7 @@ function fresh(){const s=seen();return s?items.filter(i=>(i.typ==='nowe'||i.typ=
 function groups(arr,ts){return ts.map(t=>{const a=arr.filter(i=>i.typ===t).sort(SORT[t]);return a.length?`<h3>${S[t].t}</h3>`+list(t,a):''}).join('')}
 function appBadge(n){
   try{if('setAppBadge' in navigator){n?navigator.setAppBadge().catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}
-  const t=document.title.replace(/^(\(\d+\+?\)|●) /,'');document.title=(n?'● ':'')+t;
-  $('#tb')?.classList.toggle('nowe',!!n);
+  document.title=document.title.replace(/^(\(\d+\+?\)|●) /,'');
   try{caches.open('bilapka-licznik').then(c=>c.put('/n',new Response(String(n)))).catch(()=>{})}catch(e){}
 }
 function bar(){
