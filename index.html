@@ -63,6 +63,7 @@ header{padding-top:clamp(18px,4vw,32px)!important}
 .home{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 @media (min-width:900px){.home{grid-template-columns:1.1fr 1fr}}
 .hcol,.hall{display:grid;gap:14px;align-content:start}.hall{margin-top:14px}
+.hsub{margin-top:28px}.hsub>h3{font-size:22px;margin:0 0 12px}
 .fd{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
 .fd>summary::-webkit-details-marker{display:none}
@@ -1012,10 +1013,9 @@ function homeView(up,nw){const t=today(),jt=new Date(t);jt.setDate(t.getDate()+1
     fold('nowe','Ostatnio przesłane',nN?nN+' nowe':'',list('nowe',nw,'Nie dodano jeszcze materiałów.'),['#materialy','wszystkie']),
     os?fold('osoby','Imieniny i urodziny','',os):''].join('');
   const bottom=[
-    fold('przed','Przedmioty',subs||'',subjTiles(),null,1),
     fold('prace','Prace semestralne',pr.length||'',list('prace',pr.sort(SORT.prace),'Brak prac semestralnych.'),null,1),
     fold('linki','Przydatne linki',ln.length||'',list('linki',ln.sort(SORT.linki),'Brak linków.'),null,1)].join('');
-  return `<div class="home"><div class="hcol">${left}</div><div class="hcol">${right}</div></div><div class="hall">${bottom}</div>`}
+  return `<div class="home"><div class="hcol">${left}</div><div class="hcol">${right}</div></div><section class="hsub"><h3>Przedmioty</h3>${subjTiles()}</section><div class="hall">${bottom}</div>`}
 /* notatki przy przedmiocie */
 const noteGet=k=>(lsGet('skrot-notatki',{})[k]||'');
 document.addEventListener('input',e=>{const n=e.target.closest('[data-note]');if(!n)return;const all=lsGet('skrot-notatki',{});all[n.dataset.note]=n.value;lsSet('skrot-notatki',all)});
